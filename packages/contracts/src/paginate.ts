@@ -43,14 +43,32 @@ function splitBlock(block: Block, capacity: number): Block[] {
   const parts = Math.ceil(weight / capacity);
 
   switch (block.type) {
-    case 'paragraph': {
+    case 'paragraph':
+    case 'callout': {
       const chunkLen = Math.ceil(block.text.length / parts);
       const chunks: string[] = [];
       for (let i = 0; i < parts; i++) {
         const start = i * chunkLen;
         chunks.push(block.text.slice(start, start + chunkLen));
       }
-      return chunks.map((text) => ({ type: 'paragraph', text }));
+      return chunks.map((text) => ({
+        type: block.type as 'paragraph' | 'callout',
+        text,
+      }));
+    }
+
+    case 'quote': {
+      const chunkLen = Math.ceil(block.text.length / parts);
+      const chunks: string[] = [];
+      for (let i = 0; i < parts; i++) {
+        const start = i * chunkLen;
+        chunks.push(block.text.slice(start, start + chunkLen));
+      }
+      return chunks.map((text, i) => ({
+        type: 'quote' as const,
+        text,
+        ...(i === 0 && block.attribution ? { attribution: block.attribution } : {}),
+      }));
     }
 
     case 'bullets': {

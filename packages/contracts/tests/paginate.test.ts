@@ -152,6 +152,75 @@ describe('paginateDocument', () => {
       const contentSlides = result.slides.slice(1);
       expect(contentSlides.length).toBeGreaterThan(1);
     });
+
+    it('splits a long quote across slides', () => {
+      const doc = {
+        title: 'Test',
+        sections: [{
+          heading: 'Long Quote',
+          blocks: [{ type: 'quote' as const, text: 'Word. '.repeat(600), attribution: 'Author' }],
+        }],
+      };
+      const result = paginateDocument(doc, { slideCapacity: 3 });
+      const quoteCount = result.slides
+        .slice(1)
+        .flatMap((s) => s.blocks)
+        .filter((b) => b.type === 'quote').length;
+      expect(quoteCount).toBeGreaterThan(1);
+    });
+
+    it('splits a long callout across slides', () => {
+      const doc = {
+        title: 'Test',
+        sections: [{
+          heading: 'Long Callout',
+          blocks: [{ type: 'callout' as const, text: 'Note. '.repeat(600) }],
+        }],
+      };
+      const result = paginateDocument(doc, { slideCapacity: 3 });
+      const calloutCount = result.slides
+        .slice(1)
+        .flatMap((s) => s.blocks)
+        .filter((b) => b.type === 'callout').length;
+      expect(calloutCount).toBeGreaterThan(1);
+    });
+  });
+
+  describe('capacity validation', () => {
+    it('uses default capacity when options are omitted', () => {
+      const result = paginateDocument(simpleDocument);
+      expect(result.totalSlides).toBeGreaterThan(0);
+    });
+
+    it('rejects capacity of 0', () => {
+      expect(() =>
+        paginateDocument(simpleDocument, { slideCapacity: 0 })
+      ).toThrow(RangeError);
+    });
+
+    it('rejects negative capacity', () => {
+      expect(() =>
+        paginateDocument(simpleDocument, { slideCapacity: -1 })
+      ).toThrow(RangeError);
+    });
+
+    it('rejects NaN capacity', () => {
+      expect(() =>
+        paginateDocument(simpleDocument, { slideCapacity: NaN })
+      ).toThrow(RangeError);
+    });
+
+    it('rejects Infinity capacity', () => {
+      expect(() =>
+        paginateDocument(simpleDocument, { slideCapacity: Infinity })
+      ).toThrow(RangeError);
+    });
+
+    it('rejects non-numeric capacity', () => {
+      expect(() =>
+        paginateDocument(simpleDocument, { slideCapacity: 'five' as any })
+      ).toThrow(RangeError);
+    });
   });
 
   describe('custom capacity', () => {

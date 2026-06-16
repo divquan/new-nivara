@@ -264,5 +264,93 @@ describe('validateDocumentIR', () => {
         } as unknown as any)
       ).toThrow(/unexpected keys.*"slideType"/);
     });
+
+    it('rejects document with layout key at root', () => {
+      expect(() =>
+        validateDocumentIR({
+          title: 'Test',
+          sections: [{ heading: 'A', blocks: [{ type: 'divider' }] }],
+          layout: 'two_column',
+        } as unknown as any)
+      ).toThrow(/unexpected keys.*"layout"/);
+    });
+
+    it('rejects document with template key at root', () => {
+      expect(() =>
+        validateDocumentIR({
+          title: 'Test',
+          sections: [{ heading: 'A', blocks: [{ type: 'divider' }] }],
+          template: 'modern',
+        } as unknown as any)
+      ).toThrow(/unexpected keys.*"template"/);
+    });
+
+    it('rejects document with slideType at root', () => {
+      expect(() =>
+        validateDocumentIR({
+          title: 'Test',
+          sections: [{ heading: 'A', blocks: [{ type: 'divider' }] }],
+          slideType: 'pitch',
+        } as unknown as any)
+      ).toThrow(/unexpected keys.*"slideType"/);
+    });
+
+    it('rejects section with layout key', () => {
+      expect(() =>
+        validateDocumentIR({
+          title: 'Test',
+          sections: [{
+            heading: 'A',
+            blocks: [{ type: 'divider' }],
+            layout: 'two_column',
+          }],
+        } as unknown as any)
+      ).toThrow(/unexpected keys.*"layout"/);
+    });
+
+    it('rejects section with template key', () => {
+      expect(() =>
+        validateDocumentIR({
+          title: 'Test',
+          sections: [{
+            heading: 'A',
+            blocks: [{ type: 'divider' }],
+            template: 'modern',
+          }],
+        } as unknown as any)
+      ).toThrow(/unexpected keys.*"template"/);
+    });
+
+    it('rejects chart dataset with extra color key', () => {
+      expect(() =>
+        validateDocumentIR({
+          title: 'Test',
+          sections: [{
+            heading: 'Chart',
+            blocks: [{
+              type: 'chart',
+              labels: ['A', 'B'],
+              datasets: [{ label: 'S1', values: [1, 2], color: 'red' }],
+            }],
+          }],
+        } as unknown as any)
+      ).toThrow(/unexpected keys.*"color"/);
+    });
+
+    it('rejects chart dataset with extra layout key', () => {
+      expect(() =>
+        validateDocumentIR({
+          title: 'Test',
+          sections: [{
+            heading: 'Chart',
+            blocks: [{
+              type: 'chart',
+              labels: ['A', 'B'],
+              datasets: [{ label: 'S1', values: [1, 2], layout: 'stacked' }],
+            }],
+          }],
+        } as unknown as any)
+      ).toThrow(/unexpected keys.*"layout"/);
+    });
   });
 });

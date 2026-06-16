@@ -14,6 +14,11 @@ const VALID_BLOCK_TYPES: BlockType[] = [
   'divider',
 ];
 
+const DOCUMENT_ALLOWED_KEYS = new Set(['title', 'sections']);
+const SECTION_ALLOWED_KEYS = new Set(['heading', 'blocks']);
+
+const DATASET_ALLOWED_KEYS = new Set(['label', 'values']);
+
 const ALLOWED_KEYS: Record<string, readonly string[]> = {
   title: ['type', 'text'],
   heading: ['type', 'text'],
@@ -69,6 +74,13 @@ export function validateDocumentIR(doc: unknown): DocumentIR {
     throw new ValidationError('DocumentIR.sections must contain at least one section');
   }
 
+  const extraDocKeys = Object.keys(d).filter((k) => !DOCUMENT_ALLOWED_KEYS.has(k));
+  if (extraDocKeys.length > 0) {
+    throw new ValidationError(
+      `document: unexpected keys ${extraDocKeys.map((k) => `"${k}"`).join(', ')}`
+    );
+  }
+
   const sections: DocumentSection[] = [];
   for (let i = 0; i < d.sections.length; i++) {
     sections.push(validateSection(d.sections[i], i));
@@ -90,6 +102,13 @@ function validateSection(raw: unknown, index: number): DocumentSection {
 
   if (!Array.isArray(s.blocks)) {
     throw new ValidationError(`sections[${index}].blocks must be an array`);
+  }
+
+  const extraSectionKeys = Object.keys(s).filter((k) => !SECTION_ALLOWED_KEYS.has(k));
+  if (extraSectionKeys.length > 0) {
+    throw new ValidationError(
+      `sections[${index}]: unexpected keys ${extraSectionKeys.map((k) => `"${k}"`).join(', ')}`
+    );
   }
 
   const blocks = s.blocks.map((block: unknown, bi: number) =>
@@ -191,20 +210,35 @@ function validateBlock(raw: unknown, sectionIndex: number, blockIndex: number): 
           `sections[${sectionIndex}].blocks[${blockIndex}].chart.labels must be an array of strings`
         );
       }
-      if (
-        !Array.isArray(b.datasets) ||
-        !b.datasets.every(
-          (ds: unknown) =>
-            typeof ds === 'object' &&
-            ds !== null &&
-            typeof (ds as Record<string, unknown>).label === 'string' &&
-            Array.isArray((ds as Record<string, unknown>).values) &&
-            ((ds as Record<string, unknown>).values as unknown[]).every((v: unknown) => typeof v === 'number')
-        )
-      ) {
+      if (!Array.isArray(b.datasets)) {
         throw new ValidationError(
-          `sections[${sectionIndex}].blocks[${blockIndex}].chart.datasets must be an array of { label: string, values: number[] }`
+          `sections[${sectionIndex}].blocks[${blockIndex}].chart.datasets must be an array`
         );
+      }
+      for (let di = 0; di < b.datasets.length; di++) {
+        const ds = b.datasets[di];
+        if (typeof ds !== 'object' || ds === null) {
+          throw new ValidationError(
+            `sections[${sectionIndex}].blocks[${blockIndex}].chart.datasets[${di}] must be a non-null object`
+          );
+        }
+        const dsObj = ds as Record<string, unknown>;
+        if (typeof dsObj.label !== 'string') {
+          throw new ValidationError(
+            `sections[${sectionIndex}].blocks[${blockIndex}].chart.datasets[${di}].label must be a string`
+          );
+        }
+        if (!Array.isArray(dsObj.values) || !dsObj.values.every((v: unknown) => typeof v === 'number')) {
+          throw new ValidationError(
+            `sections[${sectionIndex}].blocks[${blockIndex}].chart.datasets[${di}].values must be an array of numbers`
+          );
+        }
+        const extraKeys = Object.keys(dsObj).filter((k) => !DATASET_ALLOWED_KEYS.has(k));
+        if (extraKeys.length > 0) {
+          throw new ValidationError(
+            `sections[${sectionIndex}].blocks[${blockIndex}].chart.datasets[${di}]: unexpected keys ${extraKeys.map((k) => `"${k}"`).join(', ')}`
+          );
+        }
       }
       rejectExtraKeys(b, 'chart', sectionIndex, blockIndex);
       break;
