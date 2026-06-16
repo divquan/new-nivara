@@ -1,4 +1,39 @@
-import type { Block, SlideUnit } from '../types';
+import type { Block, SlideUnit, TemplateContract, ThemeContract } from '../types';
+
+const REFERENCE_THEME: ThemeContract = {
+  id: 'reference',
+  name: 'Reference Theme',
+};
+
+export const referenceTemplate: TemplateContract = {
+  id: 'reference',
+  name: 'Reference Template',
+  capabilities: {
+    supportedBlockTypes: [
+      'title',
+      'heading',
+      'paragraph',
+      'bullets',
+      'numbered_list',
+      'quote',
+      'image',
+      'table',
+      'chart',
+      'callout',
+      'divider',
+    ],
+    slideCapacity: 5,
+  },
+  renderSlide(slide: SlideUnit, theme?: ThemeContract) {
+    const t = theme ?? REFERENCE_THEME;
+    const blocks = slide.blocks.map((b) => formatBlock(b)).join('\n');
+    return {
+      theme: t.id,
+      blocks: slide.blocks.map((b) => formatBlock(b)),
+      rendered: blocks,
+    };
+  },
+};
 
 export function formatBlock(block: Block): string {
   switch (block.type) {

@@ -1,10 +1,41 @@
 import { describe, it, expect } from 'vitest';
-import { formatBlock, renderSlide, renderAllSlides } from '../src/templates/reference';
+import { formatBlock, renderSlide, renderAllSlides, referenceTemplate } from '../src/templates/reference';
 import { paginateDocument } from '../src/paginate';
 import { simpleDocument, mixedContentDocument } from '../src/fixtures';
 import type { Block } from '../src/types';
 
 describe('Reference Template', () => {
+  describe('TemplateContract', () => {
+    it('exports a TemplateContract with id, name, and renderSlide', () => {
+      expect(referenceTemplate.id).toBe('reference');
+      expect(referenceTemplate.name).toBe('Reference Template');
+      expect(typeof referenceTemplate.renderSlide).toBe('function');
+    });
+
+    it('has capabilities listing all initial block types', () => {
+      expect(referenceTemplate.capabilities).toBeDefined();
+      expect(referenceTemplate.capabilities!.supportedBlockTypes).toContain('title');
+      expect(referenceTemplate.capabilities!.supportedBlockTypes).toContain('heading');
+      expect(referenceTemplate.capabilities!.supportedBlockTypes).toContain('paragraph');
+      expect(referenceTemplate.capabilities!.supportedBlockTypes).toContain('bullets');
+      expect(referenceTemplate.capabilities!.supportedBlockTypes).toContain('numbered_list');
+      expect(referenceTemplate.capabilities!.supportedBlockTypes).toContain('quote');
+      expect(referenceTemplate.capabilities!.supportedBlockTypes).toContain('image');
+      expect(referenceTemplate.capabilities!.supportedBlockTypes).toContain('table');
+      expect(referenceTemplate.capabilities!.supportedBlockTypes).toContain('chart');
+      expect(referenceTemplate.capabilities!.supportedBlockTypes).toContain('callout');
+      expect(referenceTemplate.capabilities!.supportedBlockTypes).toContain('divider');
+    });
+
+    it('renderSlide returns a serializable object with theme, blocks, and rendered', () => {
+      const result = referenceTemplate.renderSlide({
+        blocks: [{ type: 'heading', text: 'Hello' }],
+      });
+      expect(result).toHaveProperty('theme', 'reference');
+      expect(result).toHaveProperty('rendered');
+      expect(result.rendered).toContain('[HEADING] Hello');
+    });
+  });
   describe('formatBlock', () => {
     it('formats a title block', () => {
       const result = formatBlock({ type: 'title', text: 'Hello' });

@@ -85,6 +85,75 @@ describe('paginateDocument', () => {
     });
   });
 
+  describe('block splitting', () => {
+    it('splits a long paragraph across slides', () => {
+      const doc = {
+        title: 'Test',
+        sections: [{
+          heading: 'Long Content',
+          blocks: [{ type: 'paragraph' as const, text: 'A. '.repeat(500) }],
+        }],
+      };
+      const result = paginateDocument(doc, { slideCapacity: 3 });
+      const contentSlides = result.slides.slice(1);
+      expect(contentSlides.length).toBeGreaterThan(1);
+      const paraCount = result.slides
+        .slice(1)
+        .flatMap((s) => s.blocks)
+        .filter((b) => b.type === 'paragraph').length;
+      expect(paraCount).toBeGreaterThan(1);
+    });
+
+    it('splits a large bullet list across slides', () => {
+      const doc = {
+        title: 'Test',
+        sections: [{
+          heading: 'Long List',
+          blocks: [{
+            type: 'bullets' as const,
+            items: Array.from({ length: 30 }, (_, i) => `Item ${i + 1}`),
+          }],
+        }],
+      };
+      const result = paginateDocument(doc, { slideCapacity: 3 });
+      const contentSlides = result.slides.slice(1);
+      expect(contentSlides.length).toBeGreaterThan(1);
+    });
+
+    it('splits a large numbered list across slides', () => {
+      const doc = {
+        title: 'Test',
+        sections: [{
+          heading: 'Long List',
+          blocks: [{
+            type: 'numbered_list' as const,
+            items: Array.from({ length: 30 }, (_, i) => `Step ${i + 1}`),
+          }],
+        }],
+      };
+      const result = paginateDocument(doc, { slideCapacity: 3 });
+      const contentSlides = result.slides.slice(1);
+      expect(contentSlides.length).toBeGreaterThan(1);
+    });
+
+    it('splits a large table across slides', () => {
+      const doc = {
+        title: 'Test',
+        sections: [{
+          heading: 'Big Table',
+          blocks: [{
+            type: 'table' as const,
+            headers: ['A', 'B'],
+            rows: Array.from({ length: 20 }, (_, i) => [`x${i}`, `${i}`]),
+          }],
+        }],
+      };
+      const result = paginateDocument(doc, { slideCapacity: 3 });
+      const contentSlides = result.slides.slice(1);
+      expect(contentSlides.length).toBeGreaterThan(1);
+    });
+  });
+
   describe('custom capacity', () => {
     it('produces more slides with smaller capacity', () => {
       const large = paginateDocument(simpleDocument, { slideCapacity: 10 });

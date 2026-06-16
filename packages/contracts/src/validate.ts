@@ -14,6 +14,35 @@ const VALID_BLOCK_TYPES: BlockType[] = [
   'divider',
 ];
 
+const ALLOWED_KEYS: Record<string, readonly string[]> = {
+  title: ['type', 'text'],
+  heading: ['type', 'text'],
+  paragraph: ['type', 'text'],
+  bullets: ['type', 'items'],
+  numbered_list: ['type', 'items'],
+  quote: ['type', 'text', 'attribution'],
+  image: ['type', 'src', 'alt'],
+  table: ['type', 'headers', 'rows'],
+  chart: ['type', 'title', 'labels', 'datasets'],
+  callout: ['type', 'text'],
+  divider: ['type'],
+};
+
+function rejectExtraKeys(
+  b: Record<string, unknown>,
+  type: string,
+  sectionIndex: number,
+  blockIndex: number
+): void {
+  const allowed = new Set(ALLOWED_KEYS[type]);
+  const extra = Object.keys(b).filter((k) => !allowed.has(k));
+  if (extra.length > 0) {
+    throw new ValidationError(
+      `sections[${sectionIndex}].blocks[${blockIndex}]: unexpected keys ${extra.map((k) => `"${k}"`).join(', ')} for block type "${type}"`
+    );
+  }
+}
+
 export class ValidationError extends Error {
   constructor(message: string) {
     super(message);
@@ -100,6 +129,7 @@ function validateBlock(raw: unknown, sectionIndex: number, blockIndex: number): 
           `sections[${sectionIndex}].blocks[${blockIndex}].${b.type}.text must be a string`
         );
       }
+      rejectExtraKeys(b, b.type, sectionIndex, blockIndex);
       break;
 
     case 'bullets':
@@ -109,6 +139,7 @@ function validateBlock(raw: unknown, sectionIndex: number, blockIndex: number): 
           `sections[${sectionIndex}].blocks[${blockIndex}].${b.type}.items must be an array of strings`
         );
       }
+      rejectExtraKeys(b, b.type, sectionIndex, blockIndex);
       break;
 
     case 'quote':
@@ -117,6 +148,7 @@ function validateBlock(raw: unknown, sectionIndex: number, blockIndex: number): 
           `sections[${sectionIndex}].blocks[${blockIndex}].quote.text must be a string`
         );
       }
+      rejectExtraKeys(b, 'quote', sectionIndex, blockIndex);
       break;
 
     case 'image':
@@ -130,6 +162,7 @@ function validateBlock(raw: unknown, sectionIndex: number, blockIndex: number): 
           `sections[${sectionIndex}].blocks[${blockIndex}].image.alt must be a string`
         );
       }
+      rejectExtraKeys(b, 'image', sectionIndex, blockIndex);
       break;
 
     case 'table':
@@ -149,6 +182,7 @@ function validateBlock(raw: unknown, sectionIndex: number, blockIndex: number): 
           `sections[${sectionIndex}].blocks[${blockIndex}].table.rows must be an array of string arrays`
         );
       }
+      rejectExtraKeys(b, 'table', sectionIndex, blockIndex);
       break;
 
     case 'chart':
@@ -172,6 +206,7 @@ function validateBlock(raw: unknown, sectionIndex: number, blockIndex: number): 
           `sections[${sectionIndex}].blocks[${blockIndex}].chart.datasets must be an array of { label: string, values: number[] }`
         );
       }
+      rejectExtraKeys(b, 'chart', sectionIndex, blockIndex);
       break;
 
     case 'callout':
@@ -180,9 +215,11 @@ function validateBlock(raw: unknown, sectionIndex: number, blockIndex: number): 
           `sections[${sectionIndex}].blocks[${blockIndex}].callout.text must be a string`
         );
       }
+      rejectExtraKeys(b, 'callout', sectionIndex, blockIndex);
       break;
 
     case 'divider':
+      rejectExtraKeys(b, 'divider', sectionIndex, blockIndex);
       break;
 
     default:

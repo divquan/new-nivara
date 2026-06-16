@@ -192,5 +192,77 @@ describe('validateDocumentIR', () => {
         })
       ).toThrow(/heading must be a non-empty string/);
     });
+
+    it('rejects paragraph block with layout key', () => {
+      expect(() =>
+        validateDocumentIR({
+          title: 'Test',
+          sections: [{
+            heading: 'Bad',
+            blocks: [{ type: 'paragraph', text: 'hi', layout: 'two_column' }],
+          }],
+        } as unknown as any)
+      ).toThrow(/unexpected keys.*"layout"/);
+    });
+
+    it('rejects block with x coordinate', () => {
+      expect(() =>
+        validateDocumentIR({
+          title: 'Test',
+          sections: [{
+            heading: 'Bad',
+            blocks: [{ type: 'paragraph', text: 'hi', x: 10 }],
+          }],
+        } as unknown as any)
+      ).toThrow(/unexpected keys.*"x"/);
+    });
+
+    it('rejects block with y coordinate', () => {
+      expect(() =>
+        validateDocumentIR({
+          title: 'Test',
+          sections: [{
+            heading: 'Bad',
+            blocks: [{ type: 'paragraph', text: 'hi', y: 20 }],
+          }],
+        } as unknown as any)
+      ).toThrow(/unexpected keys.*"y"/);
+    });
+
+    it('rejects block with position key', () => {
+      expect(() =>
+        validateDocumentIR({
+          title: 'Test',
+          sections: [{
+            heading: 'Bad',
+            blocks: [{ type: 'paragraph', text: 'hi', position: 'top' }],
+          }],
+        } as unknown as any)
+      ).toThrow(/unexpected keys.*"position"/);
+    });
+
+    it('rejects block with template key', () => {
+      expect(() =>
+        validateDocumentIR({
+          title: 'Test',
+          sections: [{
+            heading: 'Bad',
+            blocks: [{ type: 'paragraph', text: 'hi', template: 'modern' }],
+          }],
+        } as unknown as any)
+      ).toThrow(/unexpected keys.*"template"/);
+    });
+
+    it('rejects block with slideType key', () => {
+      expect(() =>
+        validateDocumentIR({
+          title: 'Test',
+          sections: [{
+            heading: 'Bad',
+            blocks: [{ type: 'paragraph', text: 'hi', slideType: 'problem' }],
+          }],
+        } as unknown as any)
+      ).toThrow(/unexpected keys.*"slideType"/);
+    });
   });
 });

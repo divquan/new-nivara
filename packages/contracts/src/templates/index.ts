@@ -1,1 +1,1 @@
-export { formatBlock, renderSlide, renderAllSlides } from './reference';
+export { formatBlock, renderSlide, renderAllSlides, referenceTemplate } from './reference';
