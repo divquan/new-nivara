@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned
+Done
 
 ## Purpose
 
@@ -10,20 +10,20 @@ Define the exact AI output contract and examples that keep model output aligned 
 
 ## Scope
 
-- [ ] Write the system/developer prompt for generating Document IR.
-- [ ] Include explicit banned fields and concepts.
-- [ ] Include valid JSON examples.
-- [ ] Include invalid examples for tests or documentation.
-- [ ] Add golden examples for different content domains.
-- [ ] Add regression tests that run golden JSON through the AI adapter.
+- [x] Write the system/developer prompt for generating Document IR.
+- [x] Include explicit banned fields and concepts.
+- [x] Include valid JSON examples.
+- [x] Include invalid examples for tests or documentation.
+- [x] Add golden examples for different content domains.
+- [x] Add regression tests that run golden JSON through the AI adapter.
 
 ## Golden Example Set
 
-- [ ] School topic presentation.
-- [ ] Business report.
-- [ ] Pitch-style content without pitch-specific slide types.
-- [ ] Research summary.
-- [ ] Mixed-media presentation with image/table/chart placeholders.
+- [x] School topic presentation.
+- [x] Business report.
+- [x] Pitch-style content without pitch-specific slide types.
+- [x] Research summary.
+- [x] Mixed-media presentation with image/table/chart placeholders.
 
 ## Non-Goals
 
@@ -33,9 +33,9 @@ Define the exact AI output contract and examples that keep model output aligned 
 
 ## Acceptance Criteria
 
-- [ ] The prompt only asks for Document IR.
-- [ ] Golden outputs validate through the contract package.
-- [ ] Bad examples with layout/template/slide-type fields fail validation.
+- [x] The prompt only asks for Document IR.
+- [x] Golden outputs validate through the contract package.
+- [x] Bad examples with layout/template/slide-type fields fail validation.
 
 ## Target Commit
 

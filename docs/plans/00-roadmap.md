@@ -23,8 +23,8 @@ The AI must not output coordinates, layout names, template names, or hardcoded s
 
 - [x] Architecture ground truth
 - [x] Contract layer
-- [ ] AI document adapter
-- [ ] Prompt contract and golden examples
+- [x] AI document adapter
+- [x] Prompt contract and golden examples
 - [ ] HTML/React preview renderer
 - [ ] Template system
 - [ ] Export engine
@@ -32,6 +32,6 @@ The AI must not output coordinates, layout names, template names, or hardcoded s
 
 ## Current Next Step
 
-Implement the AI document adapter.
+Build the first visual preview renderer.
 
-The adapter should take unknown raw AI JSON, validate it against the contract package, reject layout-specific pollution, and return a trusted `DocumentIR`.
+The preview renderer takes paginated SlideUnits and renders them as HTML/React. Template system comes after; this first renderer is a plain reference that proves end-to-end data flow from document to visual output.
