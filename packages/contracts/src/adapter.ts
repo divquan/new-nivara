@@ -16,11 +16,15 @@ export type ParseAIDocumentResult =
   | { ok: true; document: DocumentIR }
   | { ok: false; error: AIDocumentParseError };
 
-function tryParseJSON(raw: string): unknown {
+type JSONParseResult =
+  | { ok: true; value: unknown }
+  | { ok: false; error: string };
+
+function tryParseJSON(raw: string): JSONParseResult {
   try {
-    return JSON.parse(raw);
+    return { ok: true, value: JSON.parse(raw) };
   } catch {
-    return undefined;
+    return { ok: false, error: 'AI output is not valid JSON' };
   }
 }
 
@@ -46,9 +50,16 @@ function extractDocumentCandidate(value: Record<string, unknown>): unknown {
 
 export function parseAIDocumentIR(raw: unknown): ParseAIDocumentResult {
   // --- Step 1: try to JSON-parse if input is a string ---
-  const parsed: unknown = typeof raw === 'string' ? tryParseJSON(raw) : raw;
+  let parsed: unknown = raw;
+  if (typeof raw === 'string') {
+    const r = tryParseJSON(raw);
+    if (!r.ok) {
+      return { ok: false, error: { message: r.error } };
+    }
+    parsed = r.value;
+  }
 
-  if (parsed === undefined || parsed === null) {
+  if (parsed === null || parsed === undefined) {
     return {
       ok: false,
       error: { message: 'AI output must be a valid JSON object or a JSON string' },

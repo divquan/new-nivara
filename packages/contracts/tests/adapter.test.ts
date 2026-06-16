@@ -73,7 +73,7 @@ describe('parseAIDocumentIR', () => {
       const result = parseAIDocumentIR(invalidJsonStringResponse);
       expect(result.ok).toBe(false);
       if (!result.ok) {
-        expect(result.error.message).toContain('must be a valid JSON object');
+        expect(result.error.message).toContain('not valid JSON');
       }
     });
 
