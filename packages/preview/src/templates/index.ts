@@ -31,5 +31,8 @@ registerTemplate({
 });
 
 export { getTemplate, listTemplates, getTemplateNames, registerTemplate } from './registry';
+export { validateManifest } from './manifest';
+export { loadTemplatePackage } from './loader';
+export type { TemplateManifest, ManifestCapabilities, ThemeTokens, AssetType, AssetReference, ValidationError } from './manifest';
 export { ReferenceTemplate } from './ReferenceTemplate';
 export { CompactTemplate } from './CompactTemplate';
