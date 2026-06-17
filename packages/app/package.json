@@ -1,0 +1,21 @@
+{
+  "name": "@nivara/app",
+  "version": "0.1.0",
+  "description": "Document-to-presentation pipeline orchestrator for Nivara",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:integration": "vitest run --config vitest.integration.config.ts"
+  },
+  "dependencies": {
+    "@nivara/contracts": "file:../contracts",
+    "@nivara/preview": "file:../preview",
+    "@nivara/export": "file:../export"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "vitest": "^1.6.0"
+  }
+}

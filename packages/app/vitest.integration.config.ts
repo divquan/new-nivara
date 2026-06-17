@@ -1,0 +1,16 @@
+import { defineConfig } from 'vite';
+import { resolve } from 'path';
+
+export default defineConfig({
+  resolve: {
+    alias: {
+      '@nivara/contracts': resolve(__dirname, '../contracts/src/index.ts'),
+      '@nivara/preview': resolve(__dirname, '../preview/src/index.ts'),
+      '@nivara/export': resolve(__dirname, '../export/src/index.ts'),
+    },
+  },
+  test: {
+    include: ['tests/**/*.integration.test.ts'],
+    testTimeout: 30000,
+  },
+});

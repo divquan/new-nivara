@@ -6,3 +6,4 @@ export {
   listTemplates,
   getTemplateNames,
 } from './templates';
+export type { TemplateDefinition } from './templates';

@@ -28,10 +28,12 @@ The AI must not output coordinates, layout names, template names, or hardcoded s
 - [x] HTML/React preview renderer
 - [x] Template system
 - [x] Export engine (JSON, HTML, PrintHtml, PDF)
-- [ ] Template importer
+- [x] Template importer
+- [x] App pipeline orchestrator
 
 ## Current Next Step
 
-Build the template importer with manifest support.
-
-The export engine is complete (JSON, HTML, PrintHtml, PDF). Next step is to define a controlled importer contract: external template packages declare id, name, version, capabilities, theme, and asset references in a manifest. The importer validates the manifest and registers the template into the existing registry. No PPTX/Figma import yet -- the manifest boundary provides a stable plug-in contract first.
+All planned core milestones (Plans 01 to 09) are now complete. The next phase involves:
+1. Integrating real LLM/AI provider APIs to generate the `DocumentIR` (using the AI prompt contracts and golden examples from Plan 04).
+2. Building a frontend workspace UI or a CLI compiler wrapper that exposes the orchestrator pipeline directly to users.
+3. Expanding the template importer to support converting PPTX or Figma templates into the manifest contract.

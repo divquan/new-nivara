@@ -31,6 +31,7 @@ registerTemplate({
 });
 
 export { getTemplate, listTemplates, getTemplateNames, registerTemplate } from './registry';
+export type { TemplateDefinition } from './registry';
 export { validateManifest } from './manifest';
 export { loadTemplatePackage, loadTemplatePackageFromObject, loadTemplatePackageResult } from './loader';
 export type { TemplatePackage, TemplateLoadError, LoadTemplateResult } from './loader';
