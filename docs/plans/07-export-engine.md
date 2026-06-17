@@ -2,32 +2,48 @@
 
 ## Status
 
-Planned
+In Progress
 
 ## Purpose
 
-Export rendered presentations to durable formats.
+Export rendered presentations to standard formats without layout complexity.
 
 ## Scope
 
-- [ ] Define export interfaces.
-- [ ] Add PDF export.
-- [ ] Add PPTX export.
-- [ ] Add web/share export if needed.
-- [ ] Add export tests using fixtures.
+- [x] Define export contracts: ExportFormat, ExportInput, ExportResult, PresentationExporter.
+- [x] JSON export: serializes SlideUnit[] plus metadata, proves the pipeline.
+- [x] HTML export: renders slide units into static HTML with inline CSS.
+- [x] Tests using golden fixtures: DocumentIR > paginateDocument > export.
+- [ ] PDF export (future): render static HTML to PDF.
+- [ ] PPTX export (future): map SlideUnit blocks into PowerPoint objects.
 
 ## Non-Goals
 
-- Do not export directly from raw AI output.
-- Do not bypass validation or pagination.
-- Do not make export own meaning or template selection.
+- No AI prompt changes or slide archetypes.
+- No template system coupling; export consumes SlideUnit[] directly.
+- No PDF or PPTX yet.
 
 ## Acceptance Criteria
 
-- [ ] Exporters consume rendered slides or generic slide units.
-- [ ] Export output preserves semantic order.
-- [ ] Export does not require template-specific AI fields.
+- [x] Exporters accept SlideUnit[] produced by paginateDocument.
+- [x] Exporters reject raw DocumentIR (type-safe, won't compile).
+- [x] JSON output preserves slide/block order and all block fields.
+- [x] HTML output renders all 11 block types without JS/React.
+- [x] Tests assert against every golden fixture.
+
+## Key Decisions
+
+- Export package is a library (like contracts), not an app (like preview).
+- HTML exporter bakes CSS inline for standalone use; uses semantic class names.
+- Both exporters are stateless classes implementing PresentationExporter interface.
+
+## Files
+
+- `packages/export/src/types.ts`
+- `packages/export/src/json.ts`
+- `packages/export/src/html.ts`
+- `packages/export/src/index.ts`
 
 ## Target Commit
 
-`Add presentation export engine`
+`Add presentation export contracts`
