@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress (Slice 2)
+In Progress (Slice 4)
 
 ## Purpose
 
@@ -26,18 +26,20 @@ Allow external design systems to become Nivara templates by defining a controlle
 - [x] Keep assets unresolved (no font/image fetching yet).
 - [x] No AI/schema changes.
 
-### Slice 3 -- Imported Template Render Wrapper (current)
+### Slice 3 -- Imported Template Render Wrapper (Done)
 
-- [ ] `loadTemplatePackage()` wraps imported component with `ThemeProvider` when manifest has `theme`.
-- [ ] Template without theme registers without wrapping.
-- [ ] Wrapped component still receives the same `SlideUnit[]` as native templates.
+- [x] `loadTemplatePackage()` wraps imported component with `ThemeProvider` when manifest has `theme`.
+- [x] Template without theme registers without wrapping.
+- [x] Wrapped component still receives the same `SlideUnit[]` as native templates.
+- [x] No AI/schema/SlideUnit changes.
+
+### Slice 4 -- Asset Reference Resolution (current)
+
+- [ ] Build `resolveAssetRefs()` that normalises asset refs into a lookup map (`byId`, `byType`).
+- [ ] Detect duplicate asset IDs (rejected at validation time).
+- [ ] Expose `getTemplateAsset(template, assetId)` convenience helper.
+- [ ] No fetching, no font/image injection yet.
 - [ ] No AI/schema/SlideUnit changes.
-
-### Future Slices
-
-- [ ] Investigate imported PowerPoint templates.
-- [ ] Investigate Figma or design-token imports.
-- [ ] Map imported design assets to generic block renderers.
 
 ## Non-Goals
 
@@ -61,12 +63,19 @@ Allow external design systems to become Nivara templates by defining a controlle
 - [x] Unknown theme token categories still rejected by `validateManifest()` (unchanged from Slice 1).
 - [x] Theme application does not change SlideUnit, DocumentIR, or AI contracts.
 
-### Slice 3
+### Slice 3 (Done)
 
-- [ ] `loadTemplatePackage()` wraps imported component with `ThemeProvider` when theme exists.
-- [ ] Template without theme registers without wrapping (component identity preserved).
-- [ ] Wrapped component passes `SlideUnit[]` through to the inner component.
-- [ ] Native templates are unaffected by wrapping logic.
+- [x] `loadTemplatePackage()` wraps imported component with `ThemeProvider` when theme exists.
+- [x] Template without theme registers without wrapping (component identity preserved).
+- [x] Wrapped component passes `SlideUnit[]` through to the inner component.
+- [x] Native templates are unaffected by wrapping logic.
+
+### Slice 4
+
+- [ ] `resolveAssetRefs()` returns `{ byId, byType, duplicateIds }` from an `AssetReference[]`.
+- [ ] `validateManifest()` rejects duplicate asset IDs.
+- [ ] `getTemplateAsset(template, assetId)` returns the matching asset or undefined.
+- [ ] No fetching or font/image injection.
 
 ## Key Decisions
 
@@ -75,6 +84,8 @@ Allow external design systems to become Nivara templates by defining a controlle
 - Theme tokens become CSS custom properties with `--nivara-{category}-{name}` naming.
 - ThemeProvider wraps a template's output to inject the CSS vars at render time.
 - Asset references are URLs or bundle paths; resolution is deferred to a future slice.
+- Duplicate asset IDs are rejected at manifest validation time.
+- AssetMap provides O(1) by-ID and by-type lookup for render-time usage.
 
 ## Files
 
@@ -83,9 +94,12 @@ Allow external design systems to become Nivara templates by defining a controlle
 - `packages/preview/src/templates/loader.ts` -- load + validate + register + auto-wrap pipeline (Slice 3)
 - `packages/preview/tests/manifest.test.ts` -- manifest validation + loader tests
 - `packages/preview/tests/theme.test.tsx` -- theme token application + wrapWithTheme + loadTemplatePackage integration tests (Slices 2 & 3)
+- `packages/preview/src/templates/assets.ts` -- asset resolution contract (Slice 4)
+- `packages/preview/tests/assets.test.ts` -- asset resolution tests (Slice 4)
 
 ## Target Commits
 
 - `Add template package manifest and loader` -- Slice 1
 - `Add theme token to CSS variable helper and ThemeProvider` -- Slice 2
 - `Wrap imported templates with ThemeProvider in loadTemplatePackage` -- Slice 3
+- `Add asset reference resolution contract` -- Slice 4
