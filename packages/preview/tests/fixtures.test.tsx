@@ -1,16 +1,16 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { render } from '@testing-library/react';
 import type { SlideUnit } from '@nivara/contracts';
-import { loadTemplatePackage, loadTemplatePackageFromObject, getTemplate, getTemplateAsset, getTemplateAssetsByType } from '../src/templates/index';
+import { loadTemplatePackageFromObject, getTemplate, getTemplateAsset, getTemplateAssetsByType } from '../src/templates/index';
 import type { TemplatePackage } from '../src/templates/index';
-import { manifest as minimalManifest, MinimalTemplate } from '../src/templates/fixtures/minimal';
-import { manifest as themedManifest, ThemedTemplate } from '../src/templates/fixtures/themed';
+import { minimalTemplatePackage } from '../src/templates/fixtures/minimal';
+import { themedTemplatePackage, manifest as themedManifest } from '../src/templates/fixtures/themed';
 
 // --- Minimal fixture ---
 
 describe('Minimal fixture', () => {
   beforeAll(() => {
-    loadTemplatePackage(minimalManifest, MinimalTemplate);
+    loadTemplatePackageFromObject(minimalTemplatePackage);
   });
 
   it('registers with correct metadata', () => {
@@ -55,7 +55,7 @@ describe('Minimal fixture', () => {
 
 describe('Themed fixture', () => {
   beforeAll(() => {
-    loadTemplatePackage(themedManifest, ThemedTemplate);
+    loadTemplatePackageFromObject(themedTemplatePackage);
   });
 
   it('registers with correct metadata', () => {
@@ -248,8 +248,8 @@ describe('loadTemplatePackageFromObject with invalid manifest', () => {
   it('rejects duplicate registration', () => {
     const pkg: TemplatePackage = {
       manifest: {
-      id: 'fixture.dupreg',
-      name: 'Duplicate Reg',
+        id: 'fixture.dupreg',
+        name: 'Duplicate Reg',
         version: '1.0.0',
         capabilities: { density: 'compact' },
       },
