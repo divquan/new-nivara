@@ -34,6 +34,8 @@ export { getTemplate, listTemplates, getTemplateNames, registerTemplate } from '
 export { validateManifest } from './manifest';
 export { loadTemplatePackage } from './loader';
 export { themeToCssVariables, ThemeProvider, wrapWithTheme } from './theme';
+export { resolveAssetRefs, getTemplateAsset, getTemplateAssetsByType } from './assets';
+export type { AssetMap } from './assets';
 export type { TemplateManifest, ManifestCapabilities, ThemeTokens, AssetType, AssetReference, ValidationError } from './manifest';
 export { ReferenceTemplate } from './ReferenceTemplate';
 export { CompactTemplate } from './CompactTemplate';

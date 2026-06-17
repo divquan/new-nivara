@@ -194,6 +194,7 @@ export function validateManifest(manifest: unknown): ValidationError[] {
     if (!Array.isArray(m.assets)) {
       errors.push({ field: 'assets', message: 'assets must be an array if provided' });
     } else {
+      const seenAssetIds = new Set<string>();
       for (let i = 0; i < m.assets.length; i++) {
         const asset = m.assets[i];
         if (!asset || typeof asset !== 'object') {
@@ -202,8 +203,14 @@ export function validateManifest(manifest: unknown): ValidationError[] {
         }
         const a = asset as Record<string, unknown>;
 
-        if (typeof a.id !== 'string' || a.id.length === 0) {
+        const assetId = typeof a.id === 'string' ? a.id : '';
+        if (assetId.length === 0) {
           errors.push({ field: `assets[${i}].id`, message: 'asset id is required and must be a non-empty string' });
+        } else if (seenAssetIds.has(assetId)) {
+          errors.push({ field: `assets[${i}].id`, message: `duplicate asset id "${assetId}"` });
+        }
+        if (assetId.length > 0) {
+          seenAssetIds.add(assetId);
         }
 
         if (typeof a.type !== 'string' || a.type.length === 0) {
