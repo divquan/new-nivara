@@ -33,11 +33,12 @@ describe('JsonExporter', () => {
     const exporter = new JsonExporter();
     const input = paginateAll()[0];
     const result = exporter.export(input);
+    const data = result.data as string;
 
     expect(result.format).toBe('json');
     expect(result.mimeType).toBe('application/json');
 
-    const parsed = JSON.parse(result.data);
+    const parsed = JSON.parse(data);
     expect(parsed.format).toBe('nivara-presentation');
     expect(parsed.version).toBe(1);
     expect(parsed.metadata.title).toBe(input.metadata!.title);
@@ -49,7 +50,8 @@ describe('JsonExporter', () => {
     const exporter = new JsonExporter();
     for (const input of paginateAll()) {
       const result = exporter.export(input);
-      const parsed = JSON.parse(result.data);
+      const data = result.data as string;
+      const parsed = JSON.parse(data);
       expect(parsed.metadata.slideCount).toBe(input.slides.length);
       expect(parsed.slides.length).toBe(input.slides.length);
     }
@@ -59,7 +61,8 @@ describe('JsonExporter', () => {
     const exporter = new JsonExporter();
     const input = paginateAll()[0];
     const result = exporter.export(input);
-    const parsed = JSON.parse(result.data);
+    const data = result.data as string;
+    const parsed = JSON.parse(data);
 
     for (let i = 0; i < parsed.slides.length; i++) {
       expect(parsed.slides[i].blocks.length).toBe(input.slides[i].blocks.length);
@@ -72,7 +75,8 @@ describe('JsonExporter', () => {
   it('generates timestamp when none provided', () => {
     const exporter = new JsonExporter();
     const result = exporter.export({ slides: [] });
-    const parsed = JSON.parse(result.data);
+    const data = result.data as string;
+    const parsed = JSON.parse(data);
     expect(typeof parsed.metadata.generatedAt).toBe('string');
     expect(parsed.metadata.generatedAt.length).toBeGreaterThan(0);
   });
@@ -80,7 +84,8 @@ describe('JsonExporter', () => {
   it('handles empty slides array', () => {
     const exporter = new JsonExporter();
     const result = exporter.export({ slides: [] });
-    const parsed = JSON.parse(result.data);
+    const data = result.data as string;
+    const parsed = JSON.parse(data);
     expect(parsed.metadata.slideCount).toBe(0);
     expect(parsed.slides).toEqual([]);
   });
@@ -91,19 +96,21 @@ describe('HtmlExporter', () => {
     const exporter = new HtmlExporter();
     const input = paginateAll()[0];
     const result = exporter.export(input);
+    const data = result.data as string;
 
     expect(result.format).toBe('html');
     expect(result.mimeType).toBe('text/html');
-    expect(result.data).toContain('<!DOCTYPE html>');
-    expect(result.data).toContain('</html>');
+    expect(data).toContain('<!DOCTYPE html>');
+    expect(data).toContain('</html>');
   });
 
   it('includes slide content for every fixture', () => {
     const exporter = new HtmlExporter();
     for (const input of paginateAll()) {
       const result = exporter.export(input);
-      expect(result.data).toContain('Slide 1');
-      expect(result.data).toContain(`slide${input.slides.length !== 1 ? 's' : ''}`);
+      const data = result.data as string;
+      expect(data).toContain('Slide 1');
+      expect(data).toContain(`slide${input.slides.length !== 1 ? 's' : ''}`);
     }
   });
 
@@ -112,7 +119,7 @@ describe('HtmlExporter', () => {
     const result = paginateDocument(doc);
     const input: ExportInput = { slides: result.slides };
     const exporter = new HtmlExporter();
-    const html = exporter.export(input).data;
+    const html = exporter.export(input).data as string;
 
     expect(html).toContain('class="block-title"');
     expect(html).toContain('class="block-heading"');
@@ -139,7 +146,7 @@ describe('HtmlExporter', () => {
         },
       ],
     };
-    const html = exporter.export(input).data;
+    const html = exporter.export(input).data as string;
     expect(html).toContain('&lt;script&gt;');
     expect(html).not.toContain('<script>');
     expect(html).toContain('&amp;');
@@ -148,14 +155,15 @@ describe('HtmlExporter', () => {
   it('handles empty slides array', () => {
     const exporter = new HtmlExporter();
     const result = exporter.export({ slides: [] });
-    expect(result.data).toContain('0 slides');
+    expect(result.data as string).toContain('0 slides');
   });
 
   it('includes CSS styles in a style tag', () => {
     const exporter = new HtmlExporter();
     const result = exporter.export(paginateAll()[0]);
-    expect(result.data).toContain('<style>');
-    expect(result.data).toContain('.block-title');
+    const data = result.data as string;
+    expect(data).toContain('<style>');
+    expect(data).toContain('.block-title');
   });
 });
 
@@ -164,25 +172,28 @@ describe('PrintHtmlExporter', () => {
     const exporter = new PrintHtmlExporter();
     const input = paginateAll()[0];
     const result = exporter.export(input);
+    const data = result.data as string;
 
     expect(result.format).toBe('print-html');
     expect(result.mimeType).toBe('text/html');
-    expect(result.data).toContain('<!DOCTYPE html>');
-    expect(result.data).toContain('</html>');
+    expect(data).toContain('<!DOCTYPE html>');
+    expect(data).toContain('</html>');
   });
 
   it('includes @page CSS rules for A4', () => {
     const exporter = new PrintHtmlExporter();
     const result = exporter.export(paginateAll()[0]);
-    expect(result.data).toContain('@page');
-    expect(result.data).toContain('A4');
+    const data = result.data as string;
+    expect(data).toContain('@page');
+    expect(data).toContain('A4');
   });
 
   it('includes page-break-after on each slide', () => {
     const exporter = new PrintHtmlExporter();
     const result = exporter.export(paginateAll()[0]);
-    expect(result.data).toContain('page-break-after');
-    expect(result.data).toContain('<article');
+    const data = result.data as string;
+    expect(data).toContain('page-break-after');
+    expect(data).toContain('<article');
   });
 
   it('renders all 11 block types', () => {
@@ -190,7 +201,7 @@ describe('PrintHtmlExporter', () => {
     const result = paginateDocument(doc);
     const input: ExportInput = { slides: result.slides };
     const exporter = new PrintHtmlExporter();
-    const html = exporter.export(input).data;
+    const html = exporter.export(input).data as string;
 
     expect(html).toContain('class="block-title"');
     expect(html).toContain('class="block-heading"');
@@ -209,7 +220,7 @@ describe('PrintHtmlExporter', () => {
     const exporter = new PrintHtmlExporter();
     const result = paginateDocument(goldenSchoolTopic);
     const input: ExportInput = { slides: result.slides };
-    const html = exporter.export(input).data;
+    const html = exporter.export(input).data as string;
 
     const slideMatches = html.match(/<article class="slide">/g);
     expect(slideMatches).not.toBeNull();
@@ -221,20 +232,21 @@ describe('PrintHtmlExporter', () => {
     const result = paginateDocument(goldenSchoolTopic);
     const input: ExportInput = { slides: result.slides };
     const exported = exporter.export(input);
-    expect(exported.data).toContain('class="slide"');
+    expect(exported.data as string).toContain('class="slide"');
   });
 
   it('handles empty slides array', () => {
     const exporter = new PrintHtmlExporter();
     const result = exporter.export({ slides: [] });
-    expect(result.data).not.toContain('<article');
+    expect(result.data as string).not.toContain('<article');
   });
 
   it('uses <article> not <div> for slides (print semantics)', () => {
     const exporter = new PrintHtmlExporter();
     const result = exporter.export(paginateAll()[0]);
-    expect(result.data).toContain('<article');
-    expect(result.data).not.toContain('<div class="slide"');
+    const data = result.data as string;
+    expect(data).toContain('<article');
+    expect(data).not.toContain('<div class="slide"');
   });
 });
 
@@ -244,7 +256,8 @@ describe('Export Pipeline Integrity', () => {
     const result = paginateDocument(goldenSchoolTopic);
     const input: ExportInput = { slides: result.slides };
     const exported = exporter.export(input);
-    const parsed = JSON.parse(exported.data);
+    const data = exported.data as string;
+    const parsed = JSON.parse(data);
     for (const slide of parsed.slides) {
       expect(slide).toHaveProperty('blocks');
       expect(slide).not.toHaveProperty('title');
@@ -256,7 +269,8 @@ describe('Export Pipeline Integrity', () => {
     const exporter = new JsonExporter();
     for (const input of paginateAll()) {
       const result = exporter.export(input);
-      const parsed = JSON.parse(result.data);
+      const data = result.data as string;
+      const parsed = JSON.parse(data);
       let originalCount = 0;
       let roundtripCount = 0;
       for (const slide of input.slides) {
@@ -273,7 +287,7 @@ describe('Export Pipeline Integrity', () => {
     const exporter = new HtmlExporter();
     const result = paginateDocument(goldenSchoolTopic);
     const input: ExportInput = { slides: result.slides };
-    const html = exporter.export(input).data;
+    const html = exporter.export(input).data as string;
 
     const slideMatches = html.match(/Slide \d+/g);
     expect(slideMatches).not.toBeNull();

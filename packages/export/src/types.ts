@@ -1,6 +1,6 @@
 import type { SlideUnit } from '@nivara/contracts';
 
-export type ExportFormat = 'json' | 'html' | 'print-html';
+export type ExportFormat = 'json' | 'html' | 'print-html' | 'pdf';
 
 export interface ExportInput {
   slides: SlideUnit[];
@@ -13,11 +13,11 @@ export interface ExportInput {
 
 export interface ExportResult {
   format: ExportFormat;
-  data: string;
+  data: string | Uint8Array;
   mimeType: string;
 }
 
 export interface PresentationExporter {
   readonly format: ExportFormat;
-  export(input: ExportInput): ExportResult;
+  export(input: ExportInput): ExportResult | Promise<ExportResult>;
 }
