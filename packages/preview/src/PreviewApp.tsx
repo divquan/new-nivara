@@ -8,7 +8,7 @@ import {
   goldenResearchSummary,
   goldenMixedMedia,
 } from '@nivara/contracts';
-import { SlideCard } from './SlideCard';
+import { getTemplate, getTemplateNames } from './templates';
 
 type FixtureKey = 'school' | 'business' | 'pitch' | 'research' | 'mixed-media';
 
@@ -20,10 +20,14 @@ const FIXTURES: Record<FixtureKey, DocumentIR> = {
   'mixed-media': goldenMixedMedia,
 };
 
+const TEMPLATES = getTemplateNames();
+
 function PaginationResult({
   selected,
+  templateId,
 }: {
   selected: FixtureKey;
+  templateId: string;
 }) {
   const rendered = useMemo(() => {
     try {
@@ -46,53 +50,55 @@ function PaginationResult({
     );
   }
 
-  if (rendered.result.totalSlides === 0) {
+  const template = getTemplate(templateId);
+  if (!template) {
     return (
-      <div className="state-empty">
-        <div className="state-title">No Slides</div>
-        <div className="state-message">
-          The document paginated to zero slides. Try a different fixture.
-        </div>
+      <div className="state-error">
+        <div className="state-title">Template Error</div>
+        <div className="state-message">Unknown template: {templateId}</div>
       </div>
     );
   }
 
-  return (
-    <>
-      <div className="slide-list">
-        {rendered.result.slides.map((slide, i) => (
-          <SlideCard key={i} slide={slide} index={i} />
-        ))}
-      </div>
-      <div className="slide-count">
-        {rendered.result.totalSlides} slide
-        {rendered.result.totalSlides !== 1 ? 's' : ''}
-      </div>
-    </>
-  );
+  const TemplateComponent = template.component;
+  return <TemplateComponent slides={rendered.result.slides} />;
 }
 
 export function PreviewApp() {
   const [selected, setSelected] = useState<FixtureKey>('school');
+  const [templateId, setTemplateId] = useState('reference');
 
   return (
     <div className="app">
       <div className="app-header">
         <h1>Nivara Preview</h1>
-        <div className="selector">
-          {(Object.keys(FIXTURES) as FixtureKey[]).map((key) => (
-            <button
-              key={key}
-              className={selected === key ? 'active' : ''}
-              onClick={() => setSelected(key)}
-            >
-              {key}
-            </button>
-          ))}
+        <div className="toolbar">
+          <div className="selector">
+            {(Object.keys(FIXTURES) as FixtureKey[]).map((key) => (
+              <button
+                key={key}
+                className={selected === key ? 'active' : ''}
+                onClick={() => setSelected(key)}
+              >
+                {key}
+              </button>
+            ))}
+          </div>
+          <div className="selector">
+            {TEMPLATES.map((t) => (
+              <button
+                key={t.id}
+                className={templateId === t.id ? 'active' : ''}
+                onClick={() => setTemplateId(t.id)}
+              >
+                {t.name}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
-      <PaginationResult selected={selected} />
+      <PaginationResult selected={selected} templateId={templateId} />
     </div>
   );
 }

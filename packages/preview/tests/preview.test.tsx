@@ -11,6 +11,9 @@ import {
 import { SlideCard } from '../src/SlideCard';
 import { BlockRenderer } from '../src/BlockRenderer';
 import { PreviewApp } from '../src/PreviewApp';
+import { ReferenceTemplate } from '../src/templates/ReferenceTemplate';
+import { CompactTemplate } from '../src/templates/CompactTemplate';
+import { getTemplate, listTemplates } from '../src/templates';
 import type { Block } from '@nivara/contracts';
 
 describe('BlockRenderer', () => {
@@ -147,5 +150,77 @@ describe('PreviewApp', () => {
   it('shows slide count element for the default fixture', () => {
     const { container } = render(<PreviewApp />);
     expect(container.querySelector('.slide-count')).toBeDefined();
+  });
+
+  it('renders template selector buttons', () => {
+    render(<PreviewApp />);
+    const refBtns = screen.getAllByText('Reference');
+    expect(refBtns.length).toBeGreaterThanOrEqual(1);
+    const compactBtns = screen.getAllByText('Compact');
+    expect(compactBtns.length).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe('Template System', () => {
+  it('registers both reference and compact templates', () => {
+    expect(getTemplate('reference')).toBeDefined();
+    expect(getTemplate('compact')).toBeDefined();
+    const all = listTemplates();
+    expect(all.length).toBe(2);
+  });
+
+  it('same SlideUnit[] renders through both templates', () => {
+    const result = paginateDocument(goldenSchoolTopic);
+    const slides = result.slides;
+
+    const ref = render(<ReferenceTemplate slides={slides} />);
+    expect(ref.container.querySelector('.slide-card')).toBeDefined();
+
+    const compact = render(<CompactTemplate slides={slides} />);
+    expect(compact.container.querySelector('.compact-slide-card')).toBeDefined();
+  });
+
+  it('reference and compact produce different CSS class names', () => {
+    const result = paginateDocument(goldenSchoolTopic);
+    const slides = result.slides;
+
+    const ref = render(<ReferenceTemplate slides={slides} />);
+    const compact = render(<CompactTemplate slides={slides} />);
+
+    expect(ref.container.querySelector('.slide-list')).toBeDefined();
+    expect(ref.container.querySelector('.compact-slide-list')).toBeNull();
+    expect(compact.container.querySelector('.compact-slide-list')).toBeDefined();
+    expect(compact.container.querySelector('.slide-list')).toBeNull();
+  });
+
+  it('both templates handle empty slides array', () => {
+    const ref = render(<ReferenceTemplate slides={[]} />);
+    expect(ref.container.querySelector('.state-empty')).toBeDefined();
+
+    const compact = render(<CompactTemplate slides={[]} />);
+    expect(compact.container.querySelector('.state-empty')).toBeDefined();
+  });
+
+  it('both templates render all 5 golden fixtures', () => {
+    const fixtures = [
+      goldenSchoolTopic,
+      goldenBusinessReport,
+      goldenPitchContent,
+      goldenResearchSummary,
+      goldenMixedMedia,
+    ];
+
+    for (const doc of fixtures) {
+      const result = paginateDocument(doc);
+      expect(result.totalSlides).toBeGreaterThan(0);
+
+      const ref = render(<ReferenceTemplate slides={result.slides} />);
+      expect(ref.container.querySelector('.slide-card')).toBeDefined();
+      ref.unmount();
+
+      const compact = render(<CompactTemplate slides={result.slides} />);
+      expect(compact.container.querySelector('.compact-slide-card')).toBeDefined();
+      compact.unmount();
+    }
   });
 });

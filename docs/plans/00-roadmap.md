@@ -26,12 +26,12 @@ The AI must not output coordinates, layout names, template names, or hardcoded s
 - [x] AI document adapter
 - [x] Prompt contract and golden examples
 - [x] HTML/React preview renderer
-- [ ] Template system
+- [x] Template system
 - [ ] Export engine
 - [ ] Template importer
 
 ## Current Next Step
 
-Build the template system.
+Build the export engine.
 
-Make multiple templates pluggable. The template system should allow switching between different visual styles while keeping the SlideUnit contract fixed.
+The template system is complete. Next step is to export rendered presentations to standard formats (PDF, PPTX, etc.).

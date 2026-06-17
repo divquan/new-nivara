@@ -70,7 +70,10 @@ export interface SlideUnit {
 
 // --- Template & Theme ---
 
+export type TemplateDensity = 'spacious' | 'compact' | 'dense';
+
 export interface TemplateCapabilities {
+  density?: TemplateDensity;
   maxBlocksPerSlide?: number;
   supportedBlockTypes?: BlockType[];
   slideCapacity?: number;
