@@ -1,7 +1,8 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { render } from '@testing-library/react';
 import type { SlideUnit } from '@nivara/contracts';
-import { loadTemplatePackage, getTemplate, getTemplateAsset, getTemplateAssetsByType } from '../src/templates/index';
+import { loadTemplatePackage, loadTemplatePackageFromObject, getTemplate, getTemplateAsset, getTemplateAssetsByType } from '../src/templates/index';
+import type { TemplatePackage } from '../src/templates/index';
 import { manifest as minimalManifest, MinimalTemplate } from '../src/templates/fixtures/minimal';
 import { manifest as themedManifest, ThemedTemplate } from '../src/templates/fixtures/themed';
 
@@ -169,5 +170,92 @@ describe('Minimal fixture asset helpers', () => {
   it('getTemplateAssetsByType returns empty array when no assets declared', () => {
     const def = getTemplate('fixture.minimal')!;
     expect(getTemplateAssetsByType(def, 'font')).toEqual([]);
+  });
+});
+
+// --- loadTemplatePackageFromObject ---
+
+describe('loadTemplatePackageFromObject', () => {
+  beforeAll(() => {
+    const pkg: TemplatePackage = {
+      manifest: {
+        id: 'fixture.pkgapi',
+        name: 'Package API',
+        version: '0.5.0',
+        capabilities: { density: 'dense' },
+        theme: { colors: { brand: '#ff00ff' } },
+        assets: [
+          { id: 'font-pkg', type: 'font', url: 'https://ex.com/font.woff2' },
+        ],
+      },
+      component: ({ slides }: { slides: SlideUnit[] }) => (
+        <div>
+          <p>pkg api: {slides.length} slides</p>
+        </div>
+      ),
+    };
+    loadTemplatePackageFromObject(pkg);
+  });
+
+  it('registers template correctly', () => {
+    const def = getTemplate('fixture.pkgapi');
+    expect(def).toBeDefined();
+    expect(def!.id).toBe('fixture.pkgapi');
+    expect(def!.name).toBe('Package API');
+    expect(def!.version).toBe('0.5.0');
+  });
+
+  it('preserves theme and assets', () => {
+    const def = getTemplate('fixture.pkgapi');
+    expect(def!.theme).toEqual({ colors: { brand: '#ff00ff' } });
+    expect(def!.assets).toHaveLength(1);
+    expect(def!.assets![0].id).toBe('font-pkg');
+  });
+
+  it('wraps component with ThemeProvider when theme present', () => {
+    const Component = getTemplate('fixture.pkgapi')!.component;
+    expect(Component.displayName).toBe('ThemeWrapped(fixture.pkgapi)');
+  });
+
+  it('renders theme CSS vars on wrapper', () => {
+    const Component = getTemplate('fixture.pkgapi')!.component;
+    const { container } = render(<Component slides={[]} />);
+    const outerDiv = container.firstElementChild as HTMLElement;
+    expect(outerDiv.style.getPropertyValue('--nivara-colors-brand')).toBe('#ff00ff');
+  });
+
+  it('component receives SlideUnit[] and renders content', () => {
+    const Component = getTemplate('fixture.pkgapi')!.component;
+    const { container } = render(<Component slides={[{ blocks: [{ type: 'title' }] }]} />);
+    expect(container.textContent).toContain('pkg api: 1 slides');
+  });
+});
+
+describe('loadTemplatePackageFromObject with invalid manifest', () => {
+  it('throws validation error', () => {
+    const pkg: TemplatePackage = {
+      manifest: {
+        id: '',  // invalid: empty id
+        name: 'Bad',
+        version: 'x.y.z',  // invalid: not semver
+        capabilities: { density: 'compact' },
+      },
+      component: () => <span />,
+    };
+    expect(() => loadTemplatePackageFromObject(pkg)).toThrow('Template manifest validation failed');
+  });
+
+  it('rejects duplicate registration', () => {
+    const pkg: TemplatePackage = {
+      manifest: {
+      id: 'fixture.dupreg',
+      name: 'Duplicate Reg',
+        version: '1.0.0',
+        capabilities: { density: 'compact' },
+      },
+      component: () => <span />,
+    };
+    loadTemplatePackageFromObject(pkg);
+    expect(() => loadTemplatePackageFromObject(pkg)).toThrow('already registered');
   });
 });

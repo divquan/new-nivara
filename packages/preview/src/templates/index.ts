@@ -32,7 +32,8 @@ registerTemplate({
 
 export { getTemplate, listTemplates, getTemplateNames, registerTemplate } from './registry';
 export { validateManifest } from './manifest';
-export { loadTemplatePackage } from './loader';
+export { loadTemplatePackage, loadTemplatePackageFromObject } from './loader';
+export type { TemplatePackage } from './loader';
 export { themeToCssVariables, ThemeProvider, wrapWithTheme } from './theme';
 export { resolveAssetRefs, getTemplateAsset, getTemplateAssetsByType } from './assets';
 export type { AssetMap } from './assets';

@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress (Slice 5)
+In Progress (Slice 6)
 
 ## Purpose
 
@@ -41,15 +41,24 @@ Allow external design systems to become Nivara templates by defining a controlle
 - [x] No fetching, no font/image injection yet.
 - [x] No AI/schema/SlideUnit changes.
 
-### Slice 5 -- Template Package Fixtures (current)
+### Slice 5 -- Template Package Fixtures (Done)
 
-- [ ] Add 1-2 sample imported template packages under preview fixtures dir.
-- [ ] Each fixture includes: manifest, component, theme tokens (when applicable), asset refs.
-- [ ] Load fixture with `loadTemplatePackage()`.
-- [ ] Render from generic `SlideUnit[]`.
-- [ ] Assert theme CSS vars are present.
-- [ ] Assert asset helpers can find declared assets.
-- [ ] No AI/schema/DocumentIR/SlideUnit changes.
+- [x] Add 1-2 sample imported template packages under preview fixtures dir.
+- [x] Each fixture includes: manifest, component, theme tokens (when applicable), asset refs.
+- [x] Load fixture with `loadTemplatePackage()`.
+- [x] Render from generic `SlideUnit[]`.
+- [x] Assert theme CSS vars are present.
+- [x] Assert asset helpers can find declared assets.
+- [x] No AI/schema/DocumentIR/SlideUnit changes.
+
+### Slice 6 -- Template Package Public API (current)
+
+- [ ] Add `TemplatePackage` type: `{ manifest: TemplateManifest; component: FC<{ slides: SlideUnit[] }> }`.
+- [ ] Add `loadTemplatePackageFromObject(pkg)` as the canonical single-object entry point.
+- [ ] Keep `loadTemplatePackage(manifest, component)` for backwards compatibility.
+- [ ] Export `TemplatePackage` from package public API.
+- [ ] Update fixtures/tests to cover package-object API path.
+- [ ] No PPTX/Figma parsing yet.
 
 ## Non-Goals
 
@@ -94,6 +103,13 @@ Allow external design systems to become Nivara templates by defining a controlle
 - [x] Theme CSS vars present in rendered output.
 - [x] Asset helpers resolve declared assets correctly.
 
+### Slice 6
+
+- [ ] `TemplatePackage` type bundles manifest + component.
+- [ ] `loadTemplatePackageFromObject()` accepts one object and delegates to the existing load+wrap+register pipeline.
+- [ ] Old `loadTemplatePackage(manifest, component)` still works.
+- [ ] Package-object API is the canonical import path for external converters.
+
 ## Key Decisions
 
 - Manifest is the stable plug-in contract; real imports (PPTX, Figma) produce manifests.
@@ -115,6 +131,7 @@ Allow external design systems to become Nivara templates by defining a controlle
 - `packages/preview/tests/assets.test.ts` -- asset resolution tests (Slice 4)
 - `packages/preview/src/templates/fixtures/` -- sample imported template packages (Slice 5)
 - `packages/preview/tests/fixtures.test.tsx` -- end-to-end fixture integration tests (Slice 5)
+- `packages/preview/src/templates/loader.ts` -- `TemplatePackage` type and `loadTemplatePackageFromObject` (Slice 6)
 
 ## Target Commits
 
@@ -123,3 +140,4 @@ Allow external design systems to become Nivara templates by defining a controlle
 - `Wrap imported templates with ThemeProvider in loadTemplatePackage` -- Slice 3
 - `Add asset reference resolution contract` -- Slice 4
 - `Add template package fixtures` -- Slice 5
+- `Add template package public API` -- Slice 6

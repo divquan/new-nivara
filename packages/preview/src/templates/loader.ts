@@ -6,8 +6,17 @@ import { wrapWithTheme } from './theme';
 import type { TemplateManifest } from './manifest';
 import type { TemplateDefinition } from './registry';
 
+export interface TemplatePackage {
+  manifest: TemplateManifest;
+  component: FC<{ slides: SlideUnit[] }>;
+}
+
 function clone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value));
+}
+
+export function loadTemplatePackageFromObject(pkg: TemplatePackage): TemplateDefinition {
+  return loadTemplatePackage(pkg.manifest, pkg.component);
 }
 
 export function loadTemplatePackage(
