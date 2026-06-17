@@ -16,9 +16,10 @@ export function resolveAssetRefs(assets: AssetReference[]): AssetMap {
   for (const asset of assets) {
     if (seen.has(asset.id)) {
       duplicateIds.push(asset.id);
+    } else {
+      byId.set(asset.id, asset);
     }
     seen.add(asset.id);
-    byId.set(asset.id, asset);
 
     const typeList = byType.get(asset.type);
     if (typeList) {

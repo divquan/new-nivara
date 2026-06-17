@@ -39,8 +39,8 @@ describe('resolveAssetRefs', () => {
     ];
     const result = resolveAssetRefs(assets);
     expect(result.duplicateIds).toEqual(['x', 'x']);
-    // byId stores last occurrence only
-    expect(result.byId.get('x')!.type).toBe('icon');
+    // byId stores first occurrence only
+    expect(result.byId.get('x')!.type).toBe('font');
   });
 
   it('handles empty array', () => {
