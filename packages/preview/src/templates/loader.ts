@@ -19,6 +19,10 @@ export function loadTemplatePackage(
     id: manifest.id,
     name: manifest.name,
     capabilities: manifest.capabilities,
+    version: manifest.version,
+    description: manifest.description,
+    theme: manifest.theme,
+    assets: manifest.assets,
     component,
   });
 

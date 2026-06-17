@@ -150,6 +150,12 @@ export function validateManifest(manifest: unknown): ValidationError[] {
         }
       }
     }
+
+    const CAPABILITY_KEYS = ['density', 'maxBlocksPerSlide', 'slideCapacity', 'supportedBlockTypes'] as const;
+    const extraCapKeys = Object.keys(c).filter((k) => !(CAPABILITY_KEYS as readonly string[]).includes(k));
+    for (const key of extraCapKeys) {
+      errors.push({ field: `capabilities.${key}`, message: `unknown capability key "${key}"` });
+    }
   }
 
   // --- theme (optional) ---

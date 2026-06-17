@@ -225,6 +225,19 @@ describe('validateManifest', () => {
     expectFieldError(errors, 'capabilities.supportedBlockTypes');
   });
 
+  it('rejects unknown capability keys (slide archetype back door)', () => {
+    const errors = validateManifest({
+      ...VALID_MANIFEST,
+      capabilities: {
+        ...VALID_MANIFEST.capabilities,
+        slideTypes: ['problem', 'solution'],
+        layouts: ['two-column-problem'],
+      },
+    });
+    expectFieldError(errors, 'capabilities.slideTypes');
+    expectFieldError(errors, 'capabilities.layouts');
+  });
+
   // --- theme ---
 
   it('accepts manifest without theme', () => {
@@ -379,13 +392,15 @@ describe('loadTemplatePackage', () => {
     const def = loadTemplatePackage(VALID_MANIFEST, StubComponent);
     expect(def.id).toBe('myorg.dark');
     expect(def.name).toBe('Dark Theme');
+    expect(def.version).toBe('1.0.0');
     expect(def.component).toBe(StubComponent);
   });
 
-  it('registered template can be retrieved from the registry', () => {
+  it('preserves manifest metadata (version, description, theme, assets) in the registry', () => {
     const retrieved = getTemplate('myorg.dark');
-    expect(retrieved).toBeDefined();
-    expect(retrieved!.name).toBe('Dark Theme');
+    expect(retrieved!.version).toBe('1.0.0');
+    expect(retrieved!.theme).toEqual(VALID_MANIFEST.theme);
+    expect(retrieved!.assets).toEqual(VALID_MANIFEST.assets);
   });
 
   it('throws and does not register if validation fails', () => {
