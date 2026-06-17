@@ -89,10 +89,12 @@ Allow external design systems to become Nivara templates by defining a controlle
 
 ### Slice 5
 
-- [ ] Fixture directories with manifest + component + theme + assets.
-- [ ] Loaded via `loadTemplatePackage()` and rendered from `SlideUnit[]`.
-- [ ] Theme CSS vars present in rendered output.
-- [ ] Asset helpers resolve declared assets correctly.
+- [x] Fixture directories with manifest + component + theme + assets.
+- [x] Loaded via `loadTemplatePackage()` and rendered from `SlideUnit[]`.
+- [x] Theme CSS vars present in rendered output.
+- [x] Asset helpers resolve declared assets correctly.
+
+## Key Decisions
 
 - Manifest is the stable plug-in contract; real imports (PPTX, Figma) produce manifests.
 - Validation runs at registration time, not render time.
