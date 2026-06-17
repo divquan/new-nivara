@@ -398,12 +398,13 @@ describe('validateManifest', () => {
 // --- loadTemplatePackage ---
 
 describe('loadTemplatePackage', () => {
-  it('registers a valid template and returns its definition', () => {
+  it('registers a valid template with theme and returns a wrapped component', () => {
     const def = loadTemplatePackage(VALID_MANIFEST, StubComponent);
     expect(def.id).toBe('myorg.dark');
     expect(def.name).toBe('Dark Theme');
     expect(def.version).toBe('1.0.0');
-    expect(def.component).toBe(StubComponent);
+    expect(def.component).not.toBe(StubComponent);
+    expect(def.component.displayName).toBe('ThemeWrapped(myorg.dark)');
   });
 
   it('preserves manifest metadata (version, description, theme, assets) in the registry', () => {
@@ -411,6 +412,14 @@ describe('loadTemplatePackage', () => {
     expect(retrieved!.version).toBe('1.0.0');
     expect(retrieved!.theme).toEqual(VALID_MANIFEST.theme);
     expect(retrieved!.assets).toEqual(VALID_MANIFEST.assets);
+  });
+
+  it('registers a template without theme without wrapping the component', () => {
+    const { theme: _, ...rest } = VALID_MANIFEST;
+    const notheme: TemplateManifest = { ...rest, id: 'notheme', capabilities: { density: 'spacious' } };
+    const def = loadTemplatePackage(notheme, StubComponent);
+    expect(def.component).toBe(StubComponent);
+    expect(def.component.displayName).toBeUndefined();
   });
 
   it('throws and does not register if validation fails', () => {

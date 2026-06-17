@@ -18,13 +18,20 @@ Allow external design systems to become Nivara templates by defining a controlle
 - [x] Imported template consumes SlideUnit[] only -- same contract as native templates.
 - [x] Unknown root keys and unknown capability keys rejected to prevent slide-archetype back doors.
 
-### Slice 2 -- Theme Token Application (current)
+### Slice 2 -- Theme Token Application (Done)
 
-- [ ] Build `themeToCssVariables()` helper: converts ThemeTokens into namespaced `--nivara-{category}-{name}` CSS custom properties.
-- [ ] Build lightweight `ThemeProvider` component that applies theme CSS vars to its children.
-- [ ] Preserve only generic categories: colors, typography, spacing, radius, shadows.
-- [ ] Keep assets unresolved (no font/image fetching yet).
-- [ ] No AI/schema changes.
+- [x] Build `themeToCssVariables()` helper: converts ThemeTokens into namespaced `--nivara-{category}-{name}` CSS custom properties using exact manifest category names.
+- [x] Build lightweight `ThemeProvider` component that applies theme CSS vars to its children.
+- [x] Preserve only generic categories: colors, typography, spacing, radius, shadows.
+- [x] Keep assets unresolved (no font/image fetching yet).
+- [x] No AI/schema changes.
+
+### Slice 3 -- Imported Template Render Wrapper (current)
+
+- [ ] `loadTemplatePackage()` wraps imported component with `ThemeProvider` when manifest has `theme`.
+- [ ] Template without theme registers without wrapping.
+- [ ] Wrapped component still receives the same `SlideUnit[]` as native templates.
+- [ ] No AI/schema/SlideUnit changes.
 
 ### Future Slices
 
@@ -47,12 +54,19 @@ Allow external design systems to become Nivara templates by defining a controlle
 - [x] `loadTemplatePackage()` validates then registers, preserving manifest metadata on the `TemplateDefinition`.
 - [x] Existing native templates still register and render correctly.
 
-### Slice 2
+### Slice 2 (Done)
 
-- [ ] `themeToCssVariables()` converts ThemeTokens to `Record<string, string>` with `--nivara-{category}-{name}` keys.
-- [ ] `ThemeProvider` renders theme CSS vars on a wrapper element.
-- [ ] Unknown theme token categories still rejected by `validateManifest()` (unchanged from Slice 1).
-- [ ] Theme application does not change SlideUnit, DocumentIR, or AI contracts.
+- [x] `themeToCssVariables()` converts ThemeTokens to `Record<string, string>` with `--nivara-{category}-{name}` keys.
+- [x] `ThemeProvider` renders theme CSS vars on a wrapper element.
+- [x] Unknown theme token categories still rejected by `validateManifest()` (unchanged from Slice 1).
+- [x] Theme application does not change SlideUnit, DocumentIR, or AI contracts.
+
+### Slice 3
+
+- [ ] `loadTemplatePackage()` wraps imported component with `ThemeProvider` when theme exists.
+- [ ] Template without theme registers without wrapping (component identity preserved).
+- [ ] Wrapped component passes `SlideUnit[]` through to the inner component.
+- [ ] Native templates are unaffected by wrapping logic.
 
 ## Key Decisions
 
@@ -65,12 +79,13 @@ Allow external design systems to become Nivara templates by defining a controlle
 ## Files
 
 - `packages/preview/src/templates/manifest.ts` -- types and validation
-- `packages/preview/src/templates/theme.ts` -- themeToCssVariables() and ThemeProvider (Slice 2)
-- `packages/preview/src/templates/loader.ts` -- load + validate + register pipeline
-- `packages/preview/tests/manifest.test.ts` -- manifest validation tests
-- `packages/preview/tests/theme.test.tsx` -- theme token application tests (Slice 2)
+- `packages/preview/src/templates/theme.tsx` -- themeToCssVariables(), ThemeProvider, and wrapWithTheme (Slices 2 & 3)
+- `packages/preview/src/templates/loader.ts` -- load + validate + register + auto-wrap pipeline (Slice 3)
+- `packages/preview/tests/manifest.test.ts` -- manifest validation + loader tests
+- `packages/preview/tests/theme.test.tsx` -- theme token application + wrapWithTheme + loadTemplatePackage integration tests (Slices 2 & 3)
 
 ## Target Commits
 
 - `Add template package manifest and loader` -- Slice 1
 - `Add theme token to CSS variable helper and ThemeProvider` -- Slice 2
+- `Wrap imported templates with ThemeProvider in loadTemplatePackage` -- Slice 3

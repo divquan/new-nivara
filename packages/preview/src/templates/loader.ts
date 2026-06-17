@@ -2,6 +2,7 @@ import type { FC } from 'react';
 import type { SlideUnit } from '@nivara/contracts';
 import { validateManifest } from './manifest';
 import { registerTemplate, getTemplate } from './registry';
+import { wrapWithTheme } from './theme';
 import type { TemplateManifest } from './manifest';
 import type { TemplateDefinition } from './registry';
 
@@ -15,6 +16,10 @@ export function loadTemplatePackage(
     throw new Error(`Template manifest validation failed:\n${details}`);
   }
 
+  const wrapped = manifest.theme
+    ? wrapWithTheme(component, manifest.theme, manifest.id)
+    : component;
+
   registerTemplate({
     id: manifest.id,
     name: manifest.name,
@@ -23,7 +28,7 @@ export function loadTemplatePackage(
     description: manifest.description,
     theme: manifest.theme,
     assets: manifest.assets,
-    component,
+    component: wrapped,
   });
 
   return getTemplate(manifest.id)!;

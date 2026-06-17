@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { render } from '@testing-library/react';
-import { themeToCssVariables, ThemeProvider } from '../src/templates/theme';
-import type { ThemeTokens } from '../src/templates/manifest';
+import { themeToCssVariables, ThemeProvider, wrapWithTheme, loadTemplatePackage, getTemplate } from '../src/templates/index';
+import type { ThemeTokens, TemplateManifest } from '../src/templates/manifest';
 
 const SAMPLE_THEME: ThemeTokens = {
   colors: { primary: '#1a73e8', background: '#121212' },
@@ -139,5 +139,73 @@ describe('ThemeProvider', () => {
 
     const div = container.firstElementChild as HTMLElement;
     expect(div.style.length).toBe(0);
+  });
+});
+
+// --- wrapWithTheme ---
+
+describe('wrapWithTheme', () => {
+  it('returns a component that receives theme CSS vars at render time', () => {
+    const Inner = ({ slides }: { slides: { blocks: { type: string }[] }[] }) => (
+      <p>{slides.length} slides</p>
+    );
+    const Wrapped = wrapWithTheme(Inner, SAMPLE_THEME, 'test-template');
+    const { container } = render(<Wrapped slides={[]} />);
+
+    const outerDiv = container.firstElementChild as HTMLElement;
+    expect(outerDiv.tagName).toBe('DIV');
+    expect(outerDiv.style.getPropertyValue('--nivara-colors-primary')).toBe('#1a73e8');
+  });
+
+  it('passes SlideUnit[] through to the inner component', () => {
+    const Inner = ({ slides }: { slides: { blocks: { type: string }[] }[] }) => (
+      <span data-testid="slide-count">{slides.length}</span>
+    );
+    const Wrapped = wrapWithTheme(Inner, SAMPLE_THEME, 'test');
+    const { getByTestId } = render(<Wrapped slides={[{ blocks: [{ type: 'title' }] }]} />);
+
+    expect(getByTestId('slide-count').textContent).toBe('1');
+  });
+
+  it('sets a descriptive displayName', () => {
+    const Inner = () => null;
+    const Wrapped = wrapWithTheme(Inner, SAMPLE_THEME, 'my-template');
+    expect(Wrapped.displayName).toBe('ThemeWrapped(my-template)');
+  });
+});
+
+// --- loadTemplatePackage with theme (integration) ---
+
+describe('loadTemplatePackage with theme', () => {
+  const MANIFEST_WITH_THEME: TemplateManifest = {
+    id: 'slice3',
+    name: 'Slice3',
+    version: '1.0.0',
+    capabilities: { density: 'compact' },
+    theme: { colors: { accent: '#ff6600' } },
+  };
+
+  it('registers a component wrapped with ThemeProvider', () => {
+    loadTemplatePackage(MANIFEST_WITH_THEME, () => <span>inner</span>);
+    const def = getTemplate('slice3');
+    expect(def).toBeDefined();
+    expect(def!.component.displayName).toBe('ThemeWrapped(slice3)');
+  });
+
+  it('wrapper injects theme CSS vars during render', () => {
+    const Component = getTemplate('slice3')!.component;
+    const { container } = render(<Component slides={[]} />);
+
+    const outerDiv = container.firstElementChild as HTMLElement;
+    expect(outerDiv.style.getPropertyValue('--nivara-colors-accent')).toBe('#ff6600');
+  });
+
+  it('passes slides through to the wrapped component', () => {
+    const Component = getTemplate('slice3')!.component;
+    const { container } = render(
+      <Component slides={[{ blocks: [{ type: 'title' }] }, { blocks: [{ type: 'paragraph' }] }]} />
+    );
+
+    expect(container.textContent).toBe('inner');
   });
 });

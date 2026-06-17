@@ -1,4 +1,5 @@
 import type { FC, ReactNode } from 'react';
+import type { SlideUnit } from '@nivara/contracts';
 import type { ThemeTokens } from './manifest';
 
 function tokenNameToVar(name: string): string {
@@ -30,3 +31,17 @@ export const ThemeProvider: FC<ThemeProviderProps> = ({ theme, children }) => {
   const style = cssVars as React.CSSProperties;
   return <div style={style}>{children}</div>;
 };
+
+export function wrapWithTheme(
+  Component: FC<{ slides: SlideUnit[] }>,
+  theme: ThemeTokens,
+  id: string,
+): FC<{ slides: SlideUnit[] }> {
+  const Wrapped: FC<{ slides: SlideUnit[] }> = ({ slides }) => (
+    <ThemeProvider theme={theme}>
+      <Component slides={slides} />
+    </ThemeProvider>
+  );
+  Wrapped.displayName = `ThemeWrapped(${id})`;
+  return Wrapped;
+}
