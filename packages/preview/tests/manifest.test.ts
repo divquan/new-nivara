@@ -445,4 +445,17 @@ describe('loadTemplatePackage', () => {
   it('registry is not corrupted by a failed loadTemplatePackage', () => {
     expect(getTemplate('myorg.dark')).toBeDefined();
   });
+
+  it('is isolated from post-validation mutation of the manifest object', () => {
+    const mutable: TemplateManifest = {
+      id: 'mutable.test',
+      name: 'Mutable',
+      version: '1.0.0',
+      capabilities: { density: 'spacious' },
+      theme: { colors: { primary: 'red' } },
+    };
+    const def = loadTemplatePackage(mutable, StubComponent);
+    (mutable.theme as any).colors.injected = 'should-not-exist';
+    expect(def.theme).toEqual({ colors: { primary: 'red' } });
+  });
 });

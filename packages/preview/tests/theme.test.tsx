@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeAll } from 'vitest';
 import { render } from '@testing-library/react';
 import { themeToCssVariables, ThemeProvider, wrapWithTheme, loadTemplatePackage, getTemplate } from '../src/templates/index';
 import type { ThemeTokens, TemplateManifest } from '../src/templates/manifest';
@@ -177,16 +177,18 @@ describe('wrapWithTheme', () => {
 // --- loadTemplatePackage with theme (integration) ---
 
 describe('loadTemplatePackage with theme', () => {
-  const MANIFEST_WITH_THEME: TemplateManifest = {
-    id: 'slice3',
-    name: 'Slice3',
-    version: '1.0.0',
-    capabilities: { density: 'compact' },
-    theme: { colors: { accent: '#ff6600' } },
-  };
+  beforeAll(() => {
+    const manifest: TemplateManifest = {
+      id: 'slice3',
+      name: 'Slice3',
+      version: '1.0.0',
+      capabilities: { density: 'compact' },
+      theme: { colors: { accent: '#ff6600' } },
+    };
+    loadTemplatePackage(manifest, () => <span>inner</span>);
+  });
 
   it('registers a component wrapped with ThemeProvider', () => {
-    loadTemplatePackage(MANIFEST_WITH_THEME, () => <span>inner</span>);
     const def = getTemplate('slice3');
     expect(def).toBeDefined();
     expect(def!.component.displayName).toBe('ThemeWrapped(slice3)');

@@ -6,6 +6,10 @@ import { wrapWithTheme } from './theme';
 import type { TemplateManifest } from './manifest';
 import type { TemplateDefinition } from './registry';
 
+function clone<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value));
+}
+
 export function loadTemplatePackage(
   manifest: TemplateManifest,
   component: FC<{ slides: SlideUnit[] }>,
@@ -16,18 +20,22 @@ export function loadTemplatePackage(
     throw new Error(`Template manifest validation failed:\n${details}`);
   }
 
-  const wrapped = manifest.theme
-    ? wrapWithTheme(component, manifest.theme, manifest.id)
+  const theme = manifest.theme ? clone(manifest.theme) : undefined;
+  const assets = manifest.assets ? clone(manifest.assets) : undefined;
+  const capabilities = clone(manifest.capabilities);
+
+  const wrapped = theme
+    ? wrapWithTheme(component, theme, manifest.id)
     : component;
 
   registerTemplate({
     id: manifest.id,
     name: manifest.name,
-    capabilities: manifest.capabilities,
+    capabilities,
     version: manifest.version,
     description: manifest.description,
-    theme: manifest.theme,
-    assets: manifest.assets,
+    theme,
+    assets,
     component: wrapped,
   });
 
