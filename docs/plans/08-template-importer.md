@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress (Slice 6)
+Complete
 
 ## Purpose
 
@@ -51,14 +51,14 @@ Allow external design systems to become Nivara templates by defining a controlle
 - [x] Assert asset helpers can find declared assets.
 - [x] No AI/schema/DocumentIR/SlideUnit changes.
 
-### Slice 6 -- Template Package Public API (current)
+### Slice 6 -- Template Package Public API (Done)
 
-- [ ] Add `TemplatePackage` type: `{ manifest: TemplateManifest; component: FC<{ slides: SlideUnit[] }> }`.
-- [ ] Add `loadTemplatePackageFromObject(pkg)` as the canonical single-object entry point.
-- [ ] Keep `loadTemplatePackage(manifest, component)` for backwards compatibility.
-- [ ] Export `TemplatePackage` from package public API.
-- [ ] Update fixtures/tests to cover package-object API path.
-- [ ] No PPTX/Figma parsing yet.
+- [x] Add `TemplatePackage` type: `{ manifest: TemplateManifest; component: FC<{ slides: SlideUnit[] }> }`.
+- [x] Add `loadTemplatePackageFromObject(pkg)` as the canonical single-object entry point.
+- [x] Keep `loadTemplatePackage(manifest, component)` for backwards compatibility.
+- [x] Export `TemplatePackage` from package public API.
+- [x] Update fixtures/tests to cover package-object API path.
+- [x] No PPTX/Figma parsing yet.
 
 ## Non-Goals
 
@@ -105,8 +105,8 @@ Allow external design systems to become Nivara templates by defining a controlle
 
 ### Slice 6
 
-- [ ] `TemplatePackage` type bundles manifest + component.
-- [ ] `loadTemplatePackageFromObject()` accepts one object and delegates to the existing load+wrap+register pipeline.
+- [x] `TemplatePackage` type bundles manifest + component.
+- [x] `loadTemplatePackageFromObject()` accepts one object and delegates to the existing load+wrap+register pipeline.
 - [ ] Old `loadTemplatePackage(manifest, component)` still works.
 - [ ] Package-object API is the canonical import path for external converters.
 
