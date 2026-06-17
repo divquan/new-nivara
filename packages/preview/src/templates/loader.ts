@@ -53,18 +53,14 @@ export function loadTemplatePackageResult(pkg: TemplatePackage): LoadTemplateRes
     return { ok: false, error: { code: 'INVALID_MANIFEST', errors } };
   }
 
-  const def = buildTemplateDef(pkg.manifest, pkg.component);
-
-  try {
-    registerTemplate(def);
-  } catch (e) {
-    if (e instanceof Error && e.message.includes('already registered')) {
-      return { ok: false, error: { code: 'DUPLICATE_TEMPLATE_ID', id: pkg.manifest.id } };
-    }
-    throw e;
+  if (getTemplate(pkg.manifest.id)) {
+    return { ok: false, error: { code: 'DUPLICATE_TEMPLATE_ID', id: pkg.manifest.id } };
   }
 
-  return { ok: true, template: getTemplate(pkg.manifest.id)! };
+  const def = buildTemplateDef(pkg.manifest, pkg.component);
+  registerTemplate(def);
+
+  return { ok: true, template: def };
 }
 
 function throwFromResult(result: LoadTemplateResult): TemplateDefinition {
