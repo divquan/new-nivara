@@ -27,11 +27,11 @@ The AI must not output coordinates, layout names, template names, or hardcoded s
 - [x] Prompt contract and golden examples
 - [x] HTML/React preview renderer
 - [x] Template system
-- [ ] Export engine
+- [x] Export engine (JSON, HTML, PrintHtml, PDF)
 - [ ] Template importer
 
 ## Current Next Step
 
-Build the export engine.
+Build the template importer with manifest support.
 
-The template system is complete. Next step is to export rendered presentations to standard formats (PDF, PPTX, etc.).
+The export engine is complete (JSON, HTML, PrintHtml, PDF). Next step is to define a controlled importer contract: external template packages declare id, name, version, capabilities, theme, and asset references in a manifest. The importer validates the manifest and registers the template into the existing registry. No PPTX/Figma import yet -- the manifest boundary provides a stable plug-in contract first.
