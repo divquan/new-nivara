@@ -182,6 +182,13 @@ export function validateManifest(manifest: unknown): ValidationError[] {
     }
   }
 
+  // --- unknown root keys ---
+  const ALLOWED_ROOT_KEYS = ['id', 'name', 'version', 'description', 'capabilities', 'theme', 'assets'] as const;
+  const extraRootKeys = Object.keys(m).filter((k) => !(ALLOWED_ROOT_KEYS as readonly string[]).includes(k));
+  for (const key of extraRootKeys) {
+    errors.push({ field: `(root).${key}`, message: `unknown manifest key "${key}"` });
+  }
+
   // --- assets (optional) ---
   if (m.assets !== undefined) {
     if (!Array.isArray(m.assets)) {

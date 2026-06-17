@@ -70,6 +70,16 @@ describe('validateManifest', () => {
     expect(validateManifest([]).length).toBeGreaterThan(0);
   });
 
+  it('rejects unknown root-level keys', () => {
+    const errors = validateManifest({
+      ...VALID_MANIFEST,
+      slideTypes: ['problem', 'solution'],
+      layouts: ['two-column'],
+    });
+    expectFieldError(errors, '(root).slideTypes');
+    expectFieldError(errors, '(root).layouts');
+  });
+
   // --- id ---
 
   it('rejects missing id', () => {
