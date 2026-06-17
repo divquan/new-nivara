@@ -25,13 +25,13 @@ The AI must not output coordinates, layout names, template names, or hardcoded s
 - [x] Contract layer
 - [x] AI document adapter
 - [x] Prompt contract and golden examples
-- [ ] HTML/React preview renderer
+- [x] HTML/React preview renderer
 - [ ] Template system
 - [ ] Export engine
 - [ ] Template importer
 
 ## Current Next Step
 
-Build the first visual preview renderer.
+Build the template system.
 
-The preview renderer takes paginated SlideUnits and renders them as HTML/React. Template system comes after; this first renderer is a plain reference that proves end-to-end data flow from document to visual output.
+Make multiple templates pluggable. The template system should allow switching between different visual styles while keeping the SlideUnit contract fixed.
