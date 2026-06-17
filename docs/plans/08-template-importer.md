@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress (Slice 4)
+In Progress (Slice 5)
 
 ## Purpose
 
@@ -33,13 +33,23 @@ Allow external design systems to become Nivara templates by defining a controlle
 - [x] Wrapped component still receives the same `SlideUnit[]` as native templates.
 - [x] No AI/schema/SlideUnit changes.
 
-### Slice 4 -- Asset Reference Resolution (current)
+### Slice 4 -- Asset Reference Resolution (Done)
 
-- [ ] Build `resolveAssetRefs()` that normalises asset refs into a lookup map (`byId`, `byType`).
-- [ ] Detect duplicate asset IDs (rejected at validation time).
-- [ ] Expose `getTemplateAsset(template, assetId)` convenience helper.
-- [ ] No fetching, no font/image injection yet.
-- [ ] No AI/schema/SlideUnit changes.
+- [x] Build `resolveAssetRefs()` that normalises asset refs into a lookup map (`byId`, `byType`).
+- [x] Detect duplicate asset IDs (rejected at validation time).
+- [x] Expose `getTemplateAsset(template, assetId)` convenience helper.
+- [x] No fetching, no font/image injection yet.
+- [x] No AI/schema/SlideUnit changes.
+
+### Slice 5 -- Template Package Fixtures (current)
+
+- [ ] Add 1-2 sample imported template packages under preview fixtures dir.
+- [ ] Each fixture includes: manifest, component, theme tokens (when applicable), asset refs.
+- [ ] Load fixture with `loadTemplatePackage()`.
+- [ ] Render from generic `SlideUnit[]`.
+- [ ] Assert theme CSS vars are present.
+- [ ] Assert asset helpers can find declared assets.
+- [ ] No AI/schema/DocumentIR/SlideUnit changes.
 
 ## Non-Goals
 
@@ -72,12 +82,17 @@ Allow external design systems to become Nivara templates by defining a controlle
 
 ### Slice 4
 
-- [ ] `resolveAssetRefs()` returns `{ byId, byType, duplicateIds }` from an `AssetReference[]`.
-- [ ] `validateManifest()` rejects duplicate asset IDs.
-- [ ] `getTemplateAsset(template, assetId)` returns the matching asset or undefined.
-- [ ] No fetching or font/image injection.
+- [x] `resolveAssetRefs()` returns `{ byId, byType, duplicateIds }` from an `AssetReference[]`.
+- [x] `validateManifest()` rejects duplicate asset IDs.
+- [x] `getTemplateAsset(template, assetId)` returns the matching asset or undefined.
+- [x] No fetching or font/image injection.
 
-## Key Decisions
+### Slice 5
+
+- [ ] Fixture directories with manifest + component + theme + assets.
+- [ ] Loaded via `loadTemplatePackage()` and rendered from `SlideUnit[]`.
+- [ ] Theme CSS vars present in rendered output.
+- [ ] Asset helpers resolve declared assets correctly.
 
 - Manifest is the stable plug-in contract; real imports (PPTX, Figma) produce manifests.
 - Validation runs at registration time, not render time.
@@ -96,6 +111,8 @@ Allow external design systems to become Nivara templates by defining a controlle
 - `packages/preview/tests/theme.test.tsx` -- theme token application + wrapWithTheme + loadTemplatePackage integration tests (Slices 2 & 3)
 - `packages/preview/src/templates/assets.ts` -- asset resolution contract (Slice 4)
 - `packages/preview/tests/assets.test.ts` -- asset resolution tests (Slice 4)
+- `packages/preview/src/templates/fixtures/` -- sample imported template packages (Slice 5)
+- `packages/preview/tests/fixtures.test.tsx` -- end-to-end fixture integration tests (Slice 5)
 
 ## Target Commits
 
@@ -103,3 +120,4 @@ Allow external design systems to become Nivara templates by defining a controlle
 - `Add theme token to CSS variable helper and ThemeProvider` -- Slice 2
 - `Wrap imported templates with ThemeProvider in loadTemplatePackage` -- Slice 3
 - `Add asset reference resolution contract` -- Slice 4
+- `Add template package fixtures` -- Slice 5
