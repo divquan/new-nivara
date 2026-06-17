@@ -2,7 +2,7 @@
 
 ## Status
 
-Complete
+Complete (all 7 slices)
 
 ## Purpose
 
@@ -60,6 +60,14 @@ Allow external design systems to become Nivara templates by defining a controlle
 - [x] Update fixtures/tests to cover package-object API path.
 - [x] No PPTX/Figma parsing yet.
 
+### Slice 7 -- Importer Error Contract (Done)
+
+- [x] `TemplateLoadError` discriminated union with `INVALID_MANIFEST` and `DUPLICATE_TEMPLATE_ID` codes.
+- [x] `loadTemplatePackageResult()` returns `{ ok: true, template } | { ok: false, error }`.
+- [x] Throwing loaders preserved for backwards compatibility.
+- [x] Failed loads do not mutate the registry.
+- [x] No AI/schema/SlideUnit changes.
+
 ## Non-Goals
 
 - Do not change the AI schema for imported templates.
@@ -107,8 +115,15 @@ Allow external design systems to become Nivara templates by defining a controlle
 
 - [x] `TemplatePackage` type bundles manifest + component.
 - [x] `loadTemplatePackageFromObject()` accepts one object and delegates to the existing load+wrap+register pipeline.
-- [ ] Old `loadTemplatePackage(manifest, component)` still works.
-- [ ] Package-object API is the canonical import path for external converters.
+- [x] Old `loadTemplatePackage(manifest, component)` still works.
+- [x] Package-object API is the canonical import path for external converters.
+
+### Slice 7
+
+- [x] `TemplateLoadError` type with `INVALID_MANIFEST` and `DUPLICATE_TEMPLATE_ID` codes.
+- [x] `loadTemplatePackageResult()` returns result object instead of throwing.
+- [x] Throwing loaders still work unchanged.
+- [x] Failed loads do not register.
 
 ## Key Decisions
 
@@ -132,6 +147,7 @@ Allow external design systems to become Nivara templates by defining a controlle
 - `packages/preview/src/templates/fixtures/` -- sample imported template packages (Slice 5)
 - `packages/preview/tests/fixtures.test.tsx` -- end-to-end fixture integration tests (Slice 5)
 - `packages/preview/src/templates/loader.ts` -- `TemplatePackage` type and `loadTemplatePackageFromObject` (Slice 6)
+- `packages/preview/tests/loader-result.test.tsx` -- result API tests (Slice 7)
 
 ## Target Commits
 
@@ -141,3 +157,4 @@ Allow external design systems to become Nivara templates by defining a controlle
 - `Add asset reference resolution contract` -- Slice 4
 - `Add template package fixtures` -- Slice 5
 - `Add template package public API` -- Slice 6
+- `Add importer error contract` -- Slice 7
