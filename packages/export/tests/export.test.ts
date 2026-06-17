@@ -7,7 +7,7 @@ import {
   goldenResearchSummary,
   goldenMixedMedia,
 } from '@nivara/contracts';
-import { JsonExporter, HtmlExporter } from '../src';
+import { JsonExporter, HtmlExporter, PrintHtmlExporter } from '../src';
 import type { ExportInput } from '../src/types';
 
 const FIXTURES = [
@@ -156,6 +156,85 @@ describe('HtmlExporter', () => {
     const result = exporter.export(paginateAll()[0]);
     expect(result.data).toContain('<style>');
     expect(result.data).toContain('.block-title');
+  });
+});
+
+describe('PrintHtmlExporter', () => {
+  it('produces print-ready HTML document', () => {
+    const exporter = new PrintHtmlExporter();
+    const input = paginateAll()[0];
+    const result = exporter.export(input);
+
+    expect(result.format).toBe('print-html');
+    expect(result.mimeType).toBe('text/html');
+    expect(result.data).toContain('<!DOCTYPE html>');
+    expect(result.data).toContain('</html>');
+  });
+
+  it('includes @page CSS rules for A4', () => {
+    const exporter = new PrintHtmlExporter();
+    const result = exporter.export(paginateAll()[0]);
+    expect(result.data).toContain('@page');
+    expect(result.data).toContain('A4');
+  });
+
+  it('includes page-break-after on each slide', () => {
+    const exporter = new PrintHtmlExporter();
+    const result = exporter.export(paginateAll()[0]);
+    expect(result.data).toContain('page-break-after');
+    expect(result.data).toContain('<article');
+  });
+
+  it('renders all 11 block types', () => {
+    const doc = goldenMixedMedia;
+    const result = paginateDocument(doc);
+    const input: ExportInput = { slides: result.slides };
+    const exporter = new PrintHtmlExporter();
+    const html = exporter.export(input).data;
+
+    expect(html).toContain('class="block-title"');
+    expect(html).toContain('class="block-heading"');
+    expect(html).toContain('class="block-paragraph"');
+    expect(html).toContain('class="block-bullets"');
+    expect(html).toContain('class="block-numbered"');
+    expect(html).toContain('class="block-quote"');
+    expect(html).toContain('class="block-image"');
+    expect(html).toContain('class="block-table"');
+    expect(html).toContain('class="block-chart"');
+    expect(html).toContain('class="block-callout"');
+    expect(html).toContain('class="block-divider"');
+  });
+
+  it('preserves slide order', () => {
+    const exporter = new PrintHtmlExporter();
+    const result = paginateDocument(goldenSchoolTopic);
+    const input: ExportInput = { slides: result.slides };
+    const html = exporter.export(input).data;
+
+    const slideMatches = html.match(/<article class="slide">/g);
+    expect(slideMatches).not.toBeNull();
+    expect(slideMatches!.length).toBe(result.slides.length);
+  });
+
+  it('consumes SlideUnit[] after pagination, not raw DocumentIR', () => {
+    const exporter = new PrintHtmlExporter();
+    const result = paginateDocument(goldenSchoolTopic);
+    const input: ExportInput = { slides: result.slides };
+    const exported = exporter.export(input);
+    expect(exported.data).toContain('class="slide"');
+  });
+
+  it('handles empty slides array', () => {
+    const exporter = new PrintHtmlExporter();
+    const result = exporter.export({ slides: [] });
+    expect(result.data).not.toContain('<article');
+  });
+
+  it('uses <article> not <div> for slides (print semantics)', () => {
+    const exporter = new PrintHtmlExporter();
+    const result = exporter.export(paginateAll()[0]);
+    expect(result.data).toContain('<article');
+    expect(result.data).not.toContain('<div class="slide"');
   });
 });
 
