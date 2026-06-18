@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress (Slice 2)
+In Progress (Slice 3)
 
 ## Purpose
 
@@ -12,7 +12,7 @@ This plan creates the provider contract. It does not create the end-user generat
 
 ## Scope
 
-### Slice 1 -- Provider Contract (current)
+### Slice 1 -- Provider Contract
 
 - [x] Define `AiProvider` interface with `generate(input: GenerateDocumentInput): Promise<GenerateDocumentResult>`.
 - [x] Define `GenerateDocumentInput` and `GenerateDocumentResult` types.
@@ -24,12 +24,12 @@ This plan creates the provider contract. It does not create the end-user generat
 
 ### Slice 2 -- Provider Error Contract
 
-- [ ] Define `AiProviderError` discriminated union.
-- [ ] Represent provider failure, empty output, malformed output, and schema-invalid output distinctly.
-- [ ] Preserve raw provider text when available.
-- [ ] Add tests for all error codes using `MockAiProvider`.
+- [x] Define `AiProviderError` discriminated union.
+- [x] Represent provider failure, empty output, malformed output, and schema-invalid output distinctly.
+- [x] Preserve raw provider text when available.
+- [x] Add tests for all error codes using `MockAiProvider`.
 
-### Slice 3 -- AI SDK Provider Adapter
+### Slice 3 -- AI SDK Provider Adapter (current)
 
 - [ ] Add an AI SDK-backed provider behind the `AiProvider` interface.
 - [ ] Use the existing prompt contract from Plan 04.
@@ -45,13 +45,6 @@ This plan creates the provider contract. It does not create the end-user generat
 - [ ] Support selecting `mock` and `ai-sdk`.
 - [ ] Validate missing configuration before generation.
 - [ ] Keep provider selection independent of templates/export formats.
-
-### Slice 2 -- Provider Error Contract (current)
-
-- [x] Replace string-only provider failures with `AiProviderError` discriminated union.
-- [x] Distinguish `PROVIDER_FAILURE`, `EMPTY_OUTPUT`, `MALFORMED_OUTPUT`, `SCHEMA_INVALID`.
-- [x] Preserve raw provider text where available.
-- [x] All tests local and deterministic.
 
 ### Future Slices
 
@@ -73,17 +66,17 @@ This plan creates the provider contract. It does not create the end-user generat
 
 ### Slice 1
 
-- [ ] Mock provider returns raw AI text.
-- [ ] Raw AI text is parsed by the existing adapter.
-- [ ] Parsed output validates as `DocumentIR`.
-- [ ] Invalid mock output returns a structured error in tests.
-- [ ] No `DocumentIR`, prompt, template, or export contract changes.
+- [x] Mock provider returns raw AI text.
+- [x] Raw AI text is parsed by the existing adapter.
+- [x] Parsed output validates as `DocumentIR`.
+- [x] Invalid mock output returns a structured error in tests.
+- [x] No `DocumentIR`, prompt, template, or export contract changes.
 
 ### Slice 2
 
-- [ ] Provider failures are inspectable without string parsing.
-- [ ] Malformed AI output is distinct from schema-invalid AI output.
-- [ ] Raw text is preserved for debugging when available.
+- [x] Provider failures are inspectable without string parsing.
+- [x] Malformed AI output is distinct from schema-invalid AI output.
+- [x] Raw text is preserved for debugging when available.
 
 ### Slice 3
 
@@ -111,7 +104,7 @@ This plan creates the provider contract. It does not create the end-user generat
 
 - `packages/contracts/src/provider.ts` -- provider interface, types, mock provider
 - `packages/contracts/tests/provider.test.ts`
-- provider adapter files if Slice 3 introduces a separate package/module
+- `packages/providers/` -- real provider adapters, starting with AI SDK
 
 ## Target Commits
 
