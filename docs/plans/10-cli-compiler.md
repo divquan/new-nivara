@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress (Slice 2)
+Complete
 
 ## Purpose
 
@@ -45,9 +45,9 @@ This is the first real user-facing compiler entry point. It should prove that Ni
 
 ### Slice 2 -- PDF Integration Command
 
-- [ ] Support `--export pdf` through the async pipeline.
-- [ ] Keep PDF tests in an integration test suite.
-- [ ] Do not make default CLI tests depend on Chromium.
+- [x] Support `--export pdf` through the async pipeline.
+- [x] Keep PDF tests in an integration test suite.
+- [x] Do not make default CLI tests depend on Chromium.
 
 ### Future Slices
 
@@ -83,9 +83,9 @@ The CLI consumes the existing stable contracts. It must not introduce coordinate
 
 ### Slice 2
 
-- [ ] `--export pdf` writes PDF bytes through `runPipelineAsync`.
-- [ ] PDF CLI tests live in an integration suite.
-- [ ] Default `npm test` remains deterministic.
+- [x] `--export pdf` writes PDF bytes through `runPipelineAsync`.
+- [x] PDF CLI tests live in an integration suite.
+- [x] Default `npm test` remains deterministic.
 
 ## Key Decisions
 
@@ -113,10 +113,9 @@ The exact stderr copy can evolve, but tests should assert the exit code and at l
 
 - `packages/cli/package.json`
 - `packages/cli/src/index.ts` -- executable entry
-- `packages/cli/src/compile.ts` -- compile command implementation
-- `packages/cli/src/errors.ts` -- CLI error mapping
-- `packages/cli/tests/compile.test.ts`
-- `packages/cli/tests/compile.integration.test.ts` -- PDF only
+- `packages/cli/src/compiler.ts` -- runCli implementation
+- `packages/cli/tests/cli.test.ts` -- unit tests (no browser)
+- `packages/cli/tests/cli.integration.test.ts` -- PDF only
 - `packages/cli/vite.config.ts`
 - `packages/cli/vitest.integration.config.ts`
 

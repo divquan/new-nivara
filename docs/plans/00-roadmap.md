@@ -30,8 +30,8 @@ The AI must not output coordinates, layout names, template names, or hardcoded s
 - [x] Export engine (JSON, HTML, PrintHtml, PDF)
 - [x] Template importer
 - [x] App pipeline orchestrator
-- [ ] CLI compiler (Slice 1 complete)
+- [x] CLI compiler
 
 ## Current Next Step
 
-Build out CLI compiler PDF integration (Plan 10 Slice 2), enabling `--export pdf` through the async orchestrator pipeline while ensuring default tests remain independent of Chromium.
+Plan 11: AI Provider Gateway. Define the provider interface, input/output contracts, and a mock provider for tests, connecting user prompts through an AI provider gateway into the existing DocumentIR adapter pipeline.
