@@ -17,6 +17,28 @@ describe('generateDocumentFromPrompt', () => {
     expect(result.document.sections).toHaveLength(1);
     expect(result.rawText).toBeDefined();
     expect(typeof result.rawText).toBe('string');
+    expect(result.meta).toBeDefined();
+    expect(typeof result.meta.generatedAt).toBe('string');
+  });
+
+  it('meta includes provider and model when the provider exposes them', async () => {
+    const provider = {
+      providerId: 'custom-provider',
+      model: 'custom-model-v2',
+      async generate() {
+        return { ok: true, raw: JSON.stringify({ title: 'T', sections: [{ heading: 'S', blocks: [{ type: 'divider' }] }] }) } as const;
+      },
+    };
+
+    const result = await generateDocumentFromPrompt({
+      prompt: 'test',
+      provider,
+    });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.meta.provider).toBe('custom-provider');
+    expect(result.meta.model).toBe('custom-model-v2');
   });
 
   it('returns EMPTY_OUTPUT when provider returns empty response', async () => {
@@ -168,6 +190,53 @@ describe('generatePresentationFromPrompt', () => {
     expect(result.rawText).toBeDefined();
     expect(typeof result.rawText).toBe('string');
     expect(result.export).toBeUndefined();
+    expect(result.meta).toBeDefined();
+    expect(typeof result.meta.generatedAt).toBe('string');
+  });
+
+  it('meta includes provider and model when present on the provider', async () => {
+    const provider = {
+      providerId: 'ai-sdk/deepseek',
+      model: 'deepseek-v4-flash',
+      async generate() {
+        return { ok: true, raw: JSON.stringify({ title: 'T', sections: [{ heading: 'S', blocks: [{ type: 'divider' }] }] }) } as const;
+      },
+    };
+
+    const result = await generatePresentationFromPrompt({
+      prompt: 'test',
+      provider,
+      templateId: 'reference',
+      exportFormat: 'json',
+    });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.meta.provider).toBe('ai-sdk/deepseek');
+    expect(result.meta.model).toBe('deepseek-v4-flash');
+  });
+
+  it('presentation metadata preserves document-generation metadata', async () => {
+    const provider = {
+      providerId: 'test-provider',
+      model: 'test-model',
+      async generate() {
+        return { ok: true, raw: JSON.stringify({ title: 'T', sections: [{ heading: 'S', blocks: [{ type: 'divider' }] }] }) } as const;
+      },
+    };
+
+    const result = await generatePresentationFromPrompt({
+      prompt: 'test',
+      provider,
+      templateId: 'reference',
+    });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.meta.provider).toBe('test-provider');
+    expect(result.meta.model).toBe('test-model');
+    expect(typeof result.meta.generatedAt).toBe('string');
+    expect(result.meta.generatedAt.length).toBeGreaterThan(0);
   });
 
   it('produces JSON export when exportFormat is json', async () => {

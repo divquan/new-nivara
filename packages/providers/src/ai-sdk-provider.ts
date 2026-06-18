@@ -14,6 +14,7 @@ export interface AiSdkProviderConfig {
 }
 
 export class AiSdkProvider implements AiProvider {
+  readonly providerId = 'ai-sdk/deepseek';
   private config: Required<Pick<AiSdkProviderConfig, 'model'>> &
     Pick<AiSdkProviderConfig, 'apiKey' | 'baseURL'>;
 

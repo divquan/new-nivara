@@ -22,6 +22,10 @@ export type GenerateDocumentResult =
   | { ok: false; error: AiProviderError };
 
 export interface AiProvider {
+  /** Optional provider identifier (e.g. "mock", "ai-sdk/deepseek"). */
+  readonly providerId?: string;
+  /** Optional resolved model identifier (e.g. "deepseek-v4-flash"). */
+  readonly model?: string;
   generate(input: GenerateDocumentInput): Promise<GenerateDocumentResult>;
 }
 

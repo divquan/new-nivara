@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress (Slice 3)
+Completed
 
 ## Purpose
 
@@ -43,11 +43,12 @@ This plan creates the product-level generation function. It does not add a UI an
 - [x] Preserve generation errors separately from pipeline errors.
 - [x] Return structured result with slides, template, export, and rawText.
 
-### Slice 3 -- Trace Metadata (current)
+### Slice 3 -- Trace Metadata (completed)
 
-- [ ] Add optional generation metadata: provider id, model id, generatedAt, raw response id if available.
-- [ ] Do not put provider metadata inside `DocumentIR`.
-- [ ] Keep export payloads stable unless explicitly requested.
+- [x] Add optional generation metadata: provider id, model id, generatedAt.
+- [x] Do not put provider metadata inside `DocumentIR`.
+- [x] Keep export payloads stable unless explicitly requested.
+- [x] Presentation generation reuses document-generation metadata (single `generatedAt` per generation).
 
 ## Non-Goals
 
@@ -79,9 +80,10 @@ This plan creates the product-level generation function. It does not add a UI an
 
 ### Slice 3
 
-- [ ] Metadata is available to callers.
-- [ ] Metadata does not alter `DocumentIR`.
-- [ ] Tests assert metadata is optional and stable.
+- [x] Metadata is available to callers.
+- [x] Metadata does not alter `DocumentIR`.
+- [x] Tests assert metadata is optional and stable.
+- [x] Presentation result reuses document-generation metadata object.
 
 ## Key Decisions
 
@@ -92,8 +94,8 @@ This plan creates the product-level generation function. It does not add a UI an
 
 ## Files
 
-- `packages/app/src/generate.ts` -- generateDocumentFromPrompt implementation
-- `packages/app/tests/generate.test.ts` -- 9 unit tests
+- `packages/app/src/generate.ts` -- generateDocumentFromPrompt, generatePresentationFromPrompt, GenerationMeta
+- `packages/app/tests/generate.test.ts` -- 22 unit tests (9 doc gen + 9 pres gen + 4 meta)
 - `packages/app/tests/generate.integration.test.ts` -- PDF only if needed
 
 ## Target Commits

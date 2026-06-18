@@ -16,8 +16,17 @@ export interface GenerateDocumentError {
   rawText?: string;
 }
 
+export interface GenerationMeta {
+  /** Provider identifier, e.g. "mock" or "ai-sdk/deepseek". */
+  provider?: string;
+  /** Model identifier, e.g. "deepseek-v4-flash". */
+  model?: string;
+  /** ISO 8601 timestamp of when the generation completed. */
+  generatedAt: string;
+}
+
 export type GenerateDocumentFromPromptResult =
-  | { ok: true; document: DocumentIR; rawText: string }
+  | { ok: true; document: DocumentIR; rawText: string; meta: GenerationMeta }
   | { ok: false; error: GenerateDocumentError };
 
 export interface GenerateDocumentFromPromptInput {
@@ -43,6 +52,7 @@ export type GeneratePresentationResult =
       template: TemplateDefinition;
       export?: ExportResult;
       rawText: string;
+      meta: GenerationMeta;
     }
   | { ok: false; error: GeneratePresentationError };
 
@@ -91,7 +101,16 @@ export async function generateDocumentFromPrompt(
     };
   }
 
-  return { ok: true, document: parsed.document, rawText };
+  return {
+    ok: true,
+    document: parsed.document,
+    rawText,
+    meta: {
+      provider: input.provider.providerId,
+      model: input.provider.model,
+      generatedAt: new Date().toISOString(),
+    },
+  };
 }
 
 export async function generatePresentationFromPrompt(
@@ -126,6 +145,7 @@ export async function generatePresentationFromPrompt(
       template: pipelineResult.template,
       export: pipelineResult.export,
       rawText: docResult.rawText,
+      meta: docResult.meta,
     };
   } catch (err) {
     if (err instanceof PipelineError) {
