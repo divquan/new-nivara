@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress (Slice 3)
+Completed
 
 ## Purpose
 
@@ -40,12 +40,13 @@ This plan creates the provider contract. It does not create the end-user generat
 - [x] Tests mock `generateText` from `ai` -- no live network calls in default tests.
 - [x] Unit tests cover successful generation, EMPTY_OUTPUT (empty/whitespace), PROVIDER_FAILURE (Error/non-Error), env var fallback, prompt content, and custom config.
 
-### Slice 4 -- Provider Selection
+### Slice 4 -- Provider Selection (completed)
 
-- [ ] Add provider registry/factory.
-- [ ] Support selecting `mock` and `ai-sdk`.
-- [ ] Validate missing configuration before generation.
-- [ ] Keep provider selection independent of templates/export formats.
+- [x] Add `createProvider()` factory in `packages/providers/src/factory.ts`.
+- [x] Support selecting `mock` and `ai-sdk`.
+- [x] Validate missing configuration before generation (throws `ProviderSelectionError` with `MISSING_CONFIG` code).
+- [x] Unknown provider type throws `ProviderSelectionError` with `UNKNOWN_PROVIDER` code.
+- [x] Keep provider selection independent of templates/export formats.
 
 ### Future Slices
 
@@ -90,9 +91,9 @@ This plan creates the provider contract. It does not create the end-user generat
 
 ### Slice 4
 
-- [ ] Provider factory can create mock provider deterministically.
-- [ ] Provider factory reports missing AI SDK model/provider config cleanly.
-- [ ] Provider choice does not affect templates or exporters.
+- [x] Provider factory can create mock provider deterministically.
+- [x] Provider factory reports missing AI SDK model/provider config cleanly.
+- [x] Provider choice does not affect templates or exporters.
 
 ## Key Decisions
 
@@ -109,8 +110,10 @@ This plan creates the provider contract. It does not create the end-user generat
 - `packages/contracts/src/provider.ts` -- provider interface, types, mock provider
 - `packages/contracts/tests/provider.test.ts`
 - `packages/providers/src/ai-sdk-provider.ts` -- AiSdkProvider implementation
+- `packages/providers/src/factory.ts` -- createProvider factory with ProviderSelectionError
 - `packages/providers/src/index.ts` -- re-exports
-- `packages/providers/tests/ai-sdk-provider.test.ts` -- 8 unit tests
+- `packages/providers/tests/ai-sdk-provider.test.ts` -- 9 unit tests
+- `packages/providers/tests/factory.test.ts` -- 7 unit tests
 - `packages/providers/package.json` -- depends on `ai`, `@ai-sdk/deepseek`, `@nivara/contracts`
 
 ## Target Commits
@@ -118,4 +121,4 @@ This plan creates the provider contract. It does not create the end-user generat
 - `Add AI provider gateway contract` -- Slice 1
 - `Add AI provider error contract` -- Slice 2
 - `Add AI SDK provider adapter` -- Slice 3 (carried out)
-- `Add AI provider selection` -- Slice 4
+- `Add AI provider selection` -- Slice 4 (carried out)

@@ -25,6 +25,11 @@ export class AiSdkProvider implements AiProvider {
     };
   }
 
+  /** The resolved model identifier (useful for diagnostics). */
+  get model(): string {
+    return this.config.model;
+  }
+
   async generate(input: GenerateDocumentInput): Promise<GenerateDocumentResult> {
     try {
       const deepseek = createDeepSeek({

@@ -26,7 +26,7 @@ describe('AiSdkProvider', () => {
 
   it('default model is deepseek-v4-flash', () => {
     const provider = new AiSdkProvider({ apiKey: 'sk-test' });
-    expect((provider as any).config.model).toBe('deepseek-v4-flash');
+    expect(provider.model).toBe('deepseek-v4-flash');
   });
 
   it('returns EMPTY_OUTPUT when AI returns empty string', async () => {
