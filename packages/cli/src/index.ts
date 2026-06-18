@@ -8,7 +8,7 @@ const nodeFsIo = {
   writeFile: (path: string, content: string | Uint8Array) => fs.writeFileSync(path, content),
 };
 
-const result = runCli(process.argv.slice(2), nodeFsIo);
+const result = await runCli(process.argv.slice(2), nodeFsIo);
 if (result.stderr) {
   console.error(result.stderr);
 }

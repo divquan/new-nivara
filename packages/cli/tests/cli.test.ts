@@ -53,12 +53,12 @@ describe('Nivara CLI Compiler', () => {
     };
   };
 
-  it('JSON export writes a file', () => {
+  it('JSON export writes a file', async () => {
     const { io, writes } = createMockIo({
       'valid.json': JSON.stringify(VALID_DOC),
     });
 
-    const result = runCli([
+    const result = await runCli([
       'compile',
       'valid.json',
       '--template',
@@ -78,12 +78,12 @@ describe('Nivara CLI Compiler', () => {
     expect(writtenContent.slides[0].blocks[0].text).toBe('Test Presentation');
   });
 
-  it('HTML export writes a file', () => {
+  it('HTML export writes a file', async () => {
     const { io, writes } = createMockIo({
       'valid.json': JSON.stringify(VALID_DOC),
     });
 
-    const result = runCli([
+    const result = await runCli([
       'compile',
       'valid.json',
       '--template',
@@ -99,12 +99,12 @@ describe('Nivara CLI Compiler', () => {
     expect(writes['out.html'] as string).toContain('<!DOCTYPE html>');
   });
 
-  it('PrintHTML export writes a file', () => {
+  it('PrintHTML export writes a file', async () => {
     const { io, writes } = createMockIo({
       'valid.json': JSON.stringify(VALID_DOC),
     });
 
-    const result = runCli([
+    const result = await runCli([
       'compile',
       'valid.json',
       '--template',
@@ -121,12 +121,12 @@ describe('Nivara CLI Compiler', () => {
     expect(writes['out_print.html'] as string).toContain('Test Presentation');
   });
 
-  it('Invalid JSON exits non-zero (exit code 2)', () => {
+  it('Invalid JSON exits non-zero (exit code 2)', async () => {
     const { io } = createMockIo({
       'invalid.json': '{ malformed json: true ',
     });
 
-    const result = runCli([
+    const result = await runCli([
       'compile',
       'invalid.json',
       '--template',
@@ -141,12 +141,12 @@ describe('Nivara CLI Compiler', () => {
     expect(result.stderr).toContain('not valid JSON');
   });
 
-  it('Invalid DocumentIR exits non-zero (exit code 3)', () => {
+  it('Invalid DocumentIR exits non-zero (exit code 3)', async () => {
     const { io } = createMockIo({
       'invalid_schema.json': JSON.stringify(INVALID_SCHEMA_DOC),
     });
 
-    const result = runCli([
+    const result = await runCli([
       'compile',
       'invalid_schema.json',
       '--template',
@@ -161,12 +161,12 @@ describe('Nivara CLI Compiler', () => {
     expect(result.stderr).toContain('unexpected keys');
   });
 
-  it('Missing template exits non-zero (exit code 4)', () => {
+  it('Missing template exits non-zero (exit code 4)', async () => {
     const { io } = createMockIo({
       'valid.json': JSON.stringify(VALID_DOC),
     });
 
-    const result = runCli([
+    const result = await runCli([
       'compile',
       'valid.json',
       '--template',
@@ -181,12 +181,12 @@ describe('Nivara CLI Compiler', () => {
     expect(result.stderr).toContain('is not registered');
   });
 
-  it('Missing required flags exits non-zero (exit code 1)', () => {
+  it('Missing required flags exits non-zero (exit code 1)', async () => {
     const { io } = createMockIo({
       'valid.json': JSON.stringify(VALID_DOC),
     });
 
-    const result = runCli([
+    const result = await runCli([
       'compile',
       'valid.json',
       '--export',

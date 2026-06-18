@@ -1,4 +1,4 @@
-import { runPipeline } from '@nivara/app';
+import { runPipelineAsync } from '@nivara/app';
 import { validateDocumentIR } from '@nivara/contracts';
 import type { DocumentIR } from '@nivara/contracts';
 
@@ -13,7 +13,7 @@ export interface CliIO {
   writeFile: (path: string, content: string | Uint8Array) => void;
 }
 
-export function runCli(args: string[], io: CliIO): CliResult {
+export async function runCli(args: string[], io: CliIO): Promise<CliResult> {
   if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
     return {
       code: 0,
@@ -21,7 +21,7 @@ export function runCli(args: string[], io: CliIO): CliResult {
 
 Options:
   --template, -t   Template ID (required)
-  --export, -e     Export format: json, html, print-html (required)
+  --export, -e     Export format: json, html, print-html, pdf (required)
   --out, -o        Output file path (required)
 `,
     };
@@ -81,17 +81,15 @@ Options:
     };
   }
 
-  if (exportFormat === 'pdf') {
+  if (
+    exportFormat !== 'json' &&
+    exportFormat !== 'html' &&
+    exportFormat !== 'print-html' &&
+    exportFormat !== 'pdf'
+  ) {
     return {
       code: 1,
-      stderr: 'Error: PDF export is not supported in the CLI yet.',
-    };
-  }
-
-  if (exportFormat !== 'json' && exportFormat !== 'html' && exportFormat !== 'print-html') {
-    return {
-      code: 1,
-      stderr: `Error: Invalid export format "${exportFormat}". Supported formats: json, html, print-html.`,
+      stderr: `Error: Invalid export format "${exportFormat}". Supported formats: json, html, print-html, pdf.`,
     };
   }
 
@@ -126,7 +124,7 @@ Options:
   }
 
   try {
-    const result = runPipeline({
+    const result = await runPipelineAsync({
       document: validatedDoc,
       templateId,
       exportFormat: exportFormat as any,
