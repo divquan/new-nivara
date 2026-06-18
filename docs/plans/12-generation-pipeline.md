@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned
+In Progress (Slice 1)
 
 ## Purpose
 
@@ -23,15 +23,16 @@ This plan creates the product-level generation function. It does not add a UI an
 
 ## Scope
 
-### Slice 1 -- Generate Document Use Case
+### Slice 1 -- Generate Document Use Case (current)
 
-- [ ] Add `generateDocumentFromPrompt()`.
-- [ ] Accept `{ prompt, provider }`.
-- [ ] Call `provider.generate()`.
-- [ ] Parse provider output using the existing AI adapter.
-- [ ] Validate parsed `DocumentIR`.
-- [ ] Return `{ ok: true, document, rawText } | { ok: false, error }`.
-- [ ] Tests use mock providers only.
+- [x] Add `generateDocumentFromPrompt()` in `packages/app/src/generate.ts`.
+- [x] Accept `{ prompt, provider }`.
+- [x] Call `provider.generate()`.
+- [x] Parse provider output using the existing AI adapter.
+- [x] Validate parsed `DocumentIR`.
+- [x] Return `{ ok: true, document, rawText } | { ok: false, error }`.
+- [x] Distinguish `EMPTY_OUTPUT`, `PROVIDER_FAILURE`, `MALFORMED_OUTPUT`, `SCHEMA_INVALID`.
+- [x] Tests use mock providers only.
 
 ### Slice 2 -- Generate Presentation Use Case
 
@@ -60,11 +61,13 @@ This plan creates the product-level generation function. It does not add a UI an
 
 ### Slice 1
 
-- [ ] Valid mock output returns validated `DocumentIR`.
-- [ ] Malformed mock output returns structured parse error.
-- [ ] Schema-invalid mock output returns structured validation error.
-- [ ] Provider failure returns structured provider error.
-- [ ] AI output cannot include coordinates/layout/template keys without rejection.
+- [x] Valid mock output returns validated `DocumentIR`.
+- [x] Malformed mock output returns structured parse error.
+- [x] Schema-invalid mock output returns structured validation error.
+- [x] Provider failure returns structured provider error.
+- [x] Provider empty output returns structured empty error.
+- [x] AI output cannot include coordinates/layout/template keys without rejection.
+- [x] Raw text preserved in success and error cases.
 
 ### Slice 2
 
@@ -88,12 +91,12 @@ This plan creates the product-level generation function. It does not add a UI an
 
 ## Files
 
-- `packages/app/src/generate.ts`
-- `packages/app/tests/generate.test.ts`
+- `packages/app/src/generate.ts` -- generateDocumentFromPrompt implementation
+- `packages/app/tests/generate.test.ts` -- 9 unit tests
 - `packages/app/tests/generate.integration.test.ts` -- PDF only if needed
 
 ## Target Commits
 
-- `Add prompt to DocumentIR generation pipeline` -- Slice 1
+- `Add prompt to DocumentIR generation pipeline` -- Slice 1 (carried out)
 - `Add prompt to presentation pipeline` -- Slice 2
 - `Add generation trace metadata` -- Slice 3
