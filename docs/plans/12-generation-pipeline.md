@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress (Slice 2)
+In Progress (Slice 3)
 
 ## Purpose
 
@@ -34,7 +34,7 @@ This plan creates the product-level generation function. It does not add a UI an
 - [x] Distinguish `EMPTY_OUTPUT`, `PROVIDER_FAILURE`, `MALFORMED_OUTPUT`, `SCHEMA_INVALID`.
 - [x] Tests use mock providers only.
 
-### Slice 2 -- Generate Presentation Use Case (current)
+### Slice 2 -- Generate Presentation Use Case
 
 - [x] Add `generatePresentationFromPrompt()`.
 - [x] Accept prompt, provider, templateId, and optional exportFormat.
@@ -43,14 +43,7 @@ This plan creates the product-level generation function. It does not add a UI an
 - [x] Preserve generation errors separately from pipeline errors.
 - [x] Return structured result with slides, template, export, and rawText.
 
-- [ ] Add `generatePresentationFromPrompt()`.
-- [ ] Accept prompt, provider, templateId, and optional export format.
-- [ ] Generate `DocumentIR`.
-- [ ] Run existing app pipeline.
-- [ ] Return slides/template/export result.
-- [ ] Preserve provider and pipeline errors separately.
-
-### Slice 3 -- Trace Metadata
+### Slice 3 -- Trace Metadata (current)
 
 - [ ] Add optional generation metadata: provider id, model id, generatedAt, raw response id if available.
 - [ ] Do not put provider metadata inside `DocumentIR`.

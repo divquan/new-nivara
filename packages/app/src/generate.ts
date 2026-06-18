@@ -2,8 +2,7 @@ import { parseAIDocumentIR } from '@nivara/contracts';
 import type { AiProvider, DocumentIR, SlideUnit } from '@nivara/contracts';
 import type { TemplateDefinition } from '@nivara/preview';
 import type { ExportFormat, ExportResult } from '@nivara/export';
-import { runPipelineAsync } from './pipeline';
-import type { PipelineError } from './pipeline';
+import { runPipelineAsync, PipelineError } from './pipeline';
 
 export type GenerateDocumentErrorCode =
   | 'PROVIDER_FAILURE'
@@ -129,12 +128,17 @@ export async function generatePresentationFromPrompt(
       rawText: docResult.rawText,
     };
   } catch (err) {
-    const pipelineErr = err as PipelineError;
+    if (err instanceof PipelineError) {
+      return {
+        ok: false,
+        error: { code: err.code, message: err.message },
+      };
+    }
     return {
       ok: false,
       error: {
-        code: pipelineErr.code,
-        message: pipelineErr.message,
+        code: 'EXPORT_FAILED',
+        message: err instanceof Error ? err.message : String(err),
       },
     };
   }
