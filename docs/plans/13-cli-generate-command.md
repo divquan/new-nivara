@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned
+In Progress (Slice 2)
 
 ## Purpose
 
@@ -16,15 +16,15 @@ This moves Nivara from "compile existing DocumentIR" to "generate a presentation
 
 ## Scope
 
-### Slice 1 -- Mock Generate Command
+### Slice 1 -- Mock Generate Command [DONE]
 
-- [ ] Add `nivara generate <prompt>`.
-- [ ] Support `--provider mock`.
-- [ ] Support `--template`.
-- [ ] Support `--export json|html|print-html`.
-- [ ] Support `--out`.
-- [ ] Use Plan 12 generation pipeline.
-- [ ] Default tests use mock provider and no browser.
+- [x] Add `nivara generate <prompt>`.
+- [x] Support `--provider mock`.
+- [x] Support `--template`.
+- [x] Support `--export json|html|print-html`.
+- [x] Support `--out`.
+- [x] Use Plan 12 generation pipeline.
+- [x] Default tests use mock provider and no browser.
 
 ### Slice 2 -- AI SDK Generate Command
 
@@ -49,15 +49,15 @@ This moves Nivara from "compile existing DocumentIR" to "generate a presentation
 
 ## Acceptance Criteria
 
-### Slice 1
+### Slice 1 [DONE]
 
-- [ ] Mock generate writes JSON.
-- [ ] Mock generate writes HTML.
-- [ ] Mock generate writes PrintHTML.
-- [ ] Missing prompt exits with code `1`.
-- [ ] Missing template exits with the existing missing-template code.
-- [ ] Provider errors map to stable CLI exit codes.
-- [ ] Default tests do not use Chromium or network.
+- [x] Mock generate writes JSON.
+- [x] Mock generate writes HTML.
+- [x] Mock generate writes PrintHTML.
+- [x] Missing prompt exits with code `1`.
+- [x] Missing template exits with code `4`.
+- [x] Provider errors map to stable CLI exit codes.
+- [x] Default tests do not use Chromium or network.
 
 ### Slice 2
 
