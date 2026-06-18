@@ -3,7 +3,11 @@
   "version": "0.1.0",
   "description": "Document-to-presentation pipeline orchestrator for Nivara",
   "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
   "scripts": {
+    "prebuild": "npm --prefix ../contracts run build",
+    "build": "tsc --project tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",

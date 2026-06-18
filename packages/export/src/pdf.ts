@@ -1,4 +1,3 @@
-import { chromium } from 'playwright';
 import type { Browser } from 'playwright';
 import { PrintHtmlExporter } from './print-html';
 import type { PresentationExporter, ExportInput, ExportResult } from './types';
@@ -7,10 +6,12 @@ let browserPromise: Promise<Browser> | null = null;
 
 async function getBrowser(): Promise<Browser> {
   if (!browserPromise) {
-    browserPromise = chromium.launch({ headless: true }).catch((err) => {
-      browserPromise = null;
-      throw err;
-    });
+    browserPromise = import('playwright')
+      .then(({ chromium }) => chromium.launch({ headless: true }))
+      .catch((err) => {
+        browserPromise = null;
+        throw err;
+      });
   }
   return browserPromise;
 }

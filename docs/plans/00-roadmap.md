@@ -30,10 +30,8 @@ The AI must not output coordinates, layout names, template names, or hardcoded s
 - [x] Export engine (JSON, HTML, PrintHtml, PDF)
 - [x] Template importer
 - [x] App pipeline orchestrator
+- [ ] CLI compiler (Slice 1 complete)
 
 ## Current Next Step
 
-All planned core milestones (Plans 01 to 09) are now complete. The next phase involves:
-1. Integrating real LLM/AI provider APIs to generate the `DocumentIR` (using the AI prompt contracts and golden examples from Plan 04).
-2. Building a frontend workspace UI or a CLI compiler wrapper that exposes the orchestrator pipeline directly to users.
-3. Expanding the template importer to support converting PPTX or Figma templates into the manifest contract.
+Build out CLI compiler PDF integration (Plan 10 Slice 2), enabling `--export pdf` through the async orchestrator pipeline while ensuring default tests remain independent of Chromium.

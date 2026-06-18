@@ -1,0 +1,26 @@
+{
+  "name": "@nivara/cli",
+  "version": "0.1.0",
+  "description": "CLI interface for Nivara presentation compiler",
+  "type": "module",
+  "bin": {
+    "nivara": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --platform=node --format=esm --outfile=dist/index.js --external:playwright --external:playwright-core",
+    "typecheck": "tsc --noEmit",
+    "pretest": "npm run build",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@nivara/contracts": "file:../contracts",
+    "@nivara/app": "file:../app"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "esbuild": "^0.21.5",
+    "typescript": "^5.4.0",
+    "vitest": "^1.6.0"
+  }
+}
