@@ -33,10 +33,12 @@ This plan creates the provider contract. It does not create the end-user generat
 
 - [x] Add `@nivara/providers` package with `AiSdkProvider` behind the `AiProvider` interface.
 - [x] Use the existing prompt contract from Plan 04.
-- [x] Configurable via constructor (apiKey, model, baseURL) with OPENAI_API_KEY env var fallback.
-- [x] Use `ai` SDK with `@ai-sdk/openai` provider (no official OpenAI SDK dependency).
+- [x] Configurable via constructor (apiKey, model, baseURL) with `DEEPSEEK_API_KEY` env var fallback.
+- [x] Use `ai` SDK with `@ai-sdk/deepseek` provider.
+- [x] Default model is `deepseek-v4-flash`.
+- [x] Do not use `@ai-sdk/openai` for the default adapter.
 - [x] Tests mock `generateText` from `ai` -- no live network calls in default tests.
-- [x] 8 unit tests: successful generation, EMPTY_OUTPUT (empty/whitespace), PROVIDER_FAILURE (Error/non-Error), env var fallback, prompt content, custom config.
+- [x] Unit tests cover successful generation, EMPTY_OUTPUT (empty/whitespace), PROVIDER_FAILURE (Error/non-Error), env var fallback, prompt content, and custom config.
 
 ### Slice 4 -- Provider Selection
 
@@ -80,7 +82,9 @@ This plan creates the provider contract. It does not create the end-user generat
 ### Slice 3
 
 - [x] AI SDK provider uses the same `AiProvider` interface.
-- [x] Official OpenAI SDK is not present in the dependency graph.
+- [x] Default adapter uses `@ai-sdk/deepseek`.
+- [x] `@ai-sdk/openai` is not present in the dependency graph.
+- [x] `@ai-sdk/openai` is not used by the default adapter.
 - [x] Default tests mock provider responses.
 - [x] No API keys or live calls are required for default tests.
 
@@ -95,7 +99,8 @@ This plan creates the provider contract. It does not create the end-user generat
 - Provider interface lives near the existing AI adapter.
 - Raw provider output feeds through the existing adapter and validation pipeline.
 - Mock provider returns golden-quality AI text for deterministic testing.
-- AI SDK is the first real-provider integration boundary; Nivara code must not couple directly to the OpenAI SDK.
+- AI SDK is the first real-provider integration boundary; Nivara code must not couple directly to any vendor SDK.
+- `@ai-sdk/deepseek` is the default provider adapter.
 - No streaming support in the initial interface.
 - AI owns meaning only; design stays in templates.
 
@@ -106,7 +111,7 @@ This plan creates the provider contract. It does not create the end-user generat
 - `packages/providers/src/ai-sdk-provider.ts` -- AiSdkProvider implementation
 - `packages/providers/src/index.ts` -- re-exports
 - `packages/providers/tests/ai-sdk-provider.test.ts` -- 8 unit tests
-- `packages/providers/package.json` -- depends on `ai`, `@ai-sdk/openai`, `@nivara/contracts`
+- `packages/providers/package.json` -- depends on `ai`, `@ai-sdk/deepseek`, `@nivara/contracts`
 
 ## Target Commits
 

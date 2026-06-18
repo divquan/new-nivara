@@ -13,9 +13,9 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@ai-sdk/openai": "^1.0.0",
+    "@ai-sdk/deepseek": "^1.0.0",
     "@nivara/contracts": "file:../contracts",
-    "ai": "^4.0.0"
+    "ai": "^5.0.0"
   },
   "devDependencies": {
     "@types/node": "^25.9.3",

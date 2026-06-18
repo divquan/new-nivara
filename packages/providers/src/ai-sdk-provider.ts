@@ -1,5 +1,5 @@
 import { generateText } from 'ai';
-import { createOpenAI } from '@ai-sdk/openai';
+import { createDeepSeek } from '@ai-sdk/deepseek';
 import type {
   AiProvider,
   GenerateDocumentInput,
@@ -19,21 +19,21 @@ export class AiSdkProvider implements AiProvider {
 
   constructor(config?: AiSdkProviderConfig) {
     this.config = {
-      apiKey: config?.apiKey ?? process.env.OPENAI_API_KEY ?? '',
-      model: config?.model ?? 'gpt-4o-mini',
+      apiKey: config?.apiKey ?? process.env.DEEPSEEK_API_KEY ?? '',
+      model: config?.model ?? 'deepseek-v4-flash',
       baseURL: config?.baseURL,
     };
   }
 
   async generate(input: GenerateDocumentInput): Promise<GenerateDocumentResult> {
     try {
-      const openai = createOpenAI({
+      const deepseek = createDeepSeek({
         apiKey: this.config.apiKey || undefined,
         ...(this.config.baseURL ? { baseURL: this.config.baseURL } : {}),
       });
 
       const { text } = await generateText({
-        model: openai(this.config.model),
+        model: deepseek(this.config.model),
         prompt: buildDocumentIRPrompt(input.topic),
       });
 

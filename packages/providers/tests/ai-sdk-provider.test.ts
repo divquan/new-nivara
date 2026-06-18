@@ -9,11 +9,11 @@ import { generateText } from 'ai';
 
 const mockGenerateText = generateText as unknown as ReturnType<typeof vi.fn>;
 
-describe('AiSdkProvider', () => {
-  beforeEach(() => {
-    mockGenerateText.mockReset();
-  });
+beforeEach(() => {
+  mockGenerateText.mockReset();
+});
 
+describe('AiSdkProvider', () => {
   it('returns raw text on successful generation', async () => {
     mockGenerateText.mockResolvedValue({ text: '{"title":"Test","sections":[]}' });
     const provider = new AiSdkProvider({ apiKey: 'sk-test' });
@@ -22,6 +22,11 @@ describe('AiSdkProvider', () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.raw).toBe('{"title":"Test","sections":[]}');
+  });
+
+  it('default model is deepseek-v4-flash', () => {
+    const provider = new AiSdkProvider({ apiKey: 'sk-test' });
+    expect((provider as any).config.model).toBe('deepseek-v4-flash');
   });
 
   it('returns EMPTY_OUTPUT when AI returns empty string', async () => {
@@ -68,15 +73,19 @@ describe('AiSdkProvider', () => {
     expect(result.error.raw).toBeUndefined();
   });
 
-  it('uses environment variable for API key when not provided', async () => {
-    const prev = process.env.OPENAI_API_KEY;
-    process.env.OPENAI_API_KEY = 'sk-env-test';
+  it('uses DEEPSEEK_API_KEY environment variable when apiKey not provided', async () => {
+    const prev = process.env.DEEPSEEK_API_KEY;
+    process.env.DEEPSEEK_API_KEY = 'sk-env-test';
     mockGenerateText.mockResolvedValue({ text: '{"title":"Env","sections":[]}' });
 
     const provider = new AiSdkProvider();
     const result = await provider.generate({ topic: 'test' });
 
-    process.env.OPENAI_API_KEY = prev;
+    if (prev === undefined) {
+      delete process.env.DEEPSEEK_API_KEY;
+    } else {
+      process.env.DEEPSEEK_API_KEY = prev;
+    }
 
     expect(result.ok).toBe(true);
     if (!result.ok) return;
@@ -103,7 +112,7 @@ describe('AiSdkProvider', () => {
     mockGenerateText.mockResolvedValue({ text: '{"title":"Custom","sections":[]}' });
     const provider = new AiSdkProvider({
       apiKey: 'sk-test',
-      model: 'gpt-4',
+      model: 'deepseek-chat',
       baseURL: 'https://custom.example.com/v1',
     });
     const result = await provider.generate({ topic: 'test' });
