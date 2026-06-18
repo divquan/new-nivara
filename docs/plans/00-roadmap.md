@@ -31,7 +31,25 @@ The AI must not output coordinates, layout names, template names, or hardcoded s
 - [x] Template importer
 - [x] App pipeline orchestrator
 - [x] CLI compiler
+- [ ] AI provider gateway
+- [ ] Prompt generation pipeline
+- [ ] CLI generate command
+- [ ] Quality and invariant harness
+- [ ] Web workspace MVP
+- [ ] Release hardening
 
 ## Current Next Step
 
-Plan 11: AI Provider Gateway. Define the provider interface, input/output contracts, and a mock provider for tests, connecting user prompts through an AI provider gateway into the existing DocumentIR adapter pipeline.
+Plan 11: AI Provider Gateway.
+
+The compiler can already turn `DocumentIR` into exported presentations. The remaining product path is:
+
+```text
+user prompt
+  -> AI provider gateway
+  -> validated DocumentIR
+  -> app pipeline
+  -> CLI/web output
+```
+
+Implement the remaining plans in order. Do not build UI, real provider calls, or template-import parsing before their plan gates.
