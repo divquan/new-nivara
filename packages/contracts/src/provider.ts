@@ -4,9 +4,22 @@ export interface GenerateDocumentInput {
   topic: string;
 }
 
+export type AiProviderErrorCode =
+  | 'PROVIDER_FAILURE'
+  | 'EMPTY_OUTPUT'
+  | 'MALFORMED_OUTPUT'
+  | 'SCHEMA_INVALID';
+
+export interface AiProviderError {
+  code: AiProviderErrorCode;
+  message: string;
+  /** Raw provider text when available (absent for PROVIDER_FAILURE). */
+  raw?: string;
+}
+
 export type GenerateDocumentResult =
   | { ok: true; raw: string }
-  | { ok: false; error: string };
+  | { ok: false; error: AiProviderError };
 
 export interface AiProvider {
   generate(input: GenerateDocumentInput): Promise<GenerateDocumentResult>;
@@ -33,13 +46,19 @@ const DEFAULT_MOCK_DOCUMENT: DocumentIR = {
 };
 
 export class MockAiProvider implements AiProvider {
-  private responseJson: string;
+  private result: GenerateDocumentResult;
 
-  constructor(responseJson?: string) {
-    this.responseJson = responseJson ?? JSON.stringify(DEFAULT_MOCK_DOCUMENT);
+  constructor(response?: string | GenerateDocumentResult) {
+    if (response === undefined) {
+      this.result = { ok: true, raw: JSON.stringify(DEFAULT_MOCK_DOCUMENT) };
+    } else if (typeof response === 'string') {
+      this.result = { ok: true, raw: response };
+    } else {
+      this.result = response;
+    }
   }
 
   async generate(_input: GenerateDocumentInput): Promise<GenerateDocumentResult> {
-    return { ok: true, raw: this.responseJson };
+    return this.result;
   }
 }

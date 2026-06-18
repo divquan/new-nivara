@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress (Slice 1)
+In Progress (Slice 2)
 
 ## Purpose
 
@@ -45,6 +45,13 @@ This plan creates the provider contract. It does not create the end-user generat
 - [ ] Support selecting `mock` and `ai-sdk`.
 - [ ] Validate missing configuration before generation.
 - [ ] Keep provider selection independent of templates/export formats.
+
+### Slice 2 -- Provider Error Contract (current)
+
+- [x] Replace string-only provider failures with `AiProviderError` discriminated union.
+- [x] Distinguish `PROVIDER_FAILURE`, `EMPTY_OUTPUT`, `MALFORMED_OUTPUT`, `SCHEMA_INVALID`.
+- [x] Preserve raw provider text where available.
+- [x] All tests local and deterministic.
 
 ### Future Slices
 
