@@ -1,0 +1,63 @@
+import { generateText } from 'ai';
+import { createOpenAI } from '@ai-sdk/openai';
+import type {
+  AiProvider,
+  GenerateDocumentInput,
+  GenerateDocumentResult,
+} from '@nivara/contracts';
+import { buildDocumentIRPrompt } from '@nivara/contracts';
+
+export interface AiSdkProviderConfig {
+  apiKey?: string;
+  model?: string;
+  baseURL?: string;
+}
+
+export class AiSdkProvider implements AiProvider {
+  private config: Required<Pick<AiSdkProviderConfig, 'model'>> &
+    Pick<AiSdkProviderConfig, 'apiKey' | 'baseURL'>;
+
+  constructor(config?: AiSdkProviderConfig) {
+    this.config = {
+      apiKey: config?.apiKey ?? process.env.OPENAI_API_KEY ?? '',
+      model: config?.model ?? 'gpt-4o-mini',
+      baseURL: config?.baseURL,
+    };
+  }
+
+  async generate(input: GenerateDocumentInput): Promise<GenerateDocumentResult> {
+    try {
+      const openai = createOpenAI({
+        apiKey: this.config.apiKey || undefined,
+        ...(this.config.baseURL ? { baseURL: this.config.baseURL } : {}),
+      });
+
+      const { text } = await generateText({
+        model: openai(this.config.model),
+        prompt: buildDocumentIRPrompt(input.topic),
+      });
+
+      if (!text || text.trim().length === 0) {
+        return {
+          ok: false,
+          error: {
+            code: 'EMPTY_OUTPUT',
+            message: 'AI provider returned empty response',
+            raw: '',
+          },
+        };
+      }
+
+      return { ok: true, raw: text };
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      return {
+        ok: false,
+        error: {
+          code: 'PROVIDER_FAILURE',
+          message,
+        },
+      };
+    }
+  }
+}

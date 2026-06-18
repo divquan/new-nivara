@@ -31,13 +31,12 @@ This plan creates the provider contract. It does not create the end-user generat
 
 ### Slice 3 -- AI SDK Provider Adapter (current)
 
-- [ ] Add an AI SDK-backed provider behind the `AiProvider` interface.
-- [ ] Use the existing prompt contract from Plan 04.
-- [ ] Keep provider/model/API key configuration outside source code.
-- [ ] Use AI SDK model providers through configuration, starting with an OpenAI-compatible model.
-- [ ] Do not import or depend on the official OpenAI SDK directly.
-- [ ] Add tests with mocked network/client responses only.
-- [ ] No live network calls in default tests.
+- [x] Add `@nivara/providers` package with `AiSdkProvider` behind the `AiProvider` interface.
+- [x] Use the existing prompt contract from Plan 04.
+- [x] Configurable via constructor (apiKey, model, baseURL) with OPENAI_API_KEY env var fallback.
+- [x] Use `ai` SDK with `@ai-sdk/openai` provider (no official OpenAI SDK dependency).
+- [x] Tests mock `generateText` from `ai` -- no live network calls in default tests.
+- [x] 8 unit tests: successful generation, EMPTY_OUTPUT (empty/whitespace), PROVIDER_FAILURE (Error/non-Error), env var fallback, prompt content, custom config.
 
 ### Slice 4 -- Provider Selection
 
@@ -80,10 +79,10 @@ This plan creates the provider contract. It does not create the end-user generat
 
 ### Slice 3
 
-- [ ] AI SDK provider uses the same `AiProvider` interface.
-- [ ] Official OpenAI SDK is not present in the dependency graph.
-- [ ] Default tests mock provider responses.
-- [ ] No API keys or live calls are required for default tests.
+- [x] AI SDK provider uses the same `AiProvider` interface.
+- [x] Official OpenAI SDK is not present in the dependency graph.
+- [x] Default tests mock provider responses.
+- [x] No API keys or live calls are required for default tests.
 
 ### Slice 4
 
@@ -104,11 +103,14 @@ This plan creates the provider contract. It does not create the end-user generat
 
 - `packages/contracts/src/provider.ts` -- provider interface, types, mock provider
 - `packages/contracts/tests/provider.test.ts`
-- `packages/providers/` -- real provider adapters, starting with AI SDK
+- `packages/providers/src/ai-sdk-provider.ts` -- AiSdkProvider implementation
+- `packages/providers/src/index.ts` -- re-exports
+- `packages/providers/tests/ai-sdk-provider.test.ts` -- 8 unit tests
+- `packages/providers/package.json` -- depends on `ai`, `@ai-sdk/openai`, `@nivara/contracts`
 
 ## Target Commits
 
 - `Add AI provider gateway contract` -- Slice 1
 - `Add AI provider error contract` -- Slice 2
-- `Add AI SDK provider adapter` -- Slice 3
+- `Add AI SDK provider adapter` -- Slice 3 (carried out)
 - `Add AI provider selection` -- Slice 4
