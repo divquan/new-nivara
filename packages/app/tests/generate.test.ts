@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { MockAiProvider } from '@nivara/contracts';
-import { generateDocumentFromPrompt } from '../src/generate';
+import { generateDocumentFromPrompt, generatePresentationFromPrompt } from '../src/generate';
+
+// --- Slice 1: generateDocumentFromPrompt ---
 
 describe('generateDocumentFromPrompt', () => {
   it('returns validated DocumentIR with rawText from valid mock output', async () => {
@@ -146,5 +148,142 @@ describe('generateDocumentFromPrompt', () => {
     });
 
     expect(capturedTopic).toBe('Renewable Energy');
+  });
+});
+
+// --- Slice 2: generatePresentationFromPrompt ---
+
+describe('generatePresentationFromPrompt', () => {
+  it('returns slides and template from valid mock output without export', async () => {
+    const result = await generatePresentationFromPrompt({
+      prompt: 'test',
+      provider: new MockAiProvider(),
+      templateId: 'reference',
+    });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.slides.length).toBeGreaterThan(0);
+    expect(result.template.id).toBe('reference');
+    expect(result.rawText).toBeDefined();
+    expect(typeof result.rawText).toBe('string');
+    expect(result.export).toBeUndefined();
+  });
+
+  it('produces JSON export when exportFormat is json', async () => {
+    const result = await generatePresentationFromPrompt({
+      prompt: 'Business Report',
+      provider: new MockAiProvider(),
+      templateId: 'compact',
+      exportFormat: 'json',
+    });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.export).toBeDefined();
+    expect(result.export!.format).toBe('json');
+    const parsed = JSON.parse(result.export!.data as string);
+    expect(parsed.format).toBe('nivara-presentation');
+    expect(parsed.slides.length).toBeGreaterThan(0);
+  });
+
+  it('produces HTML export when exportFormat is html', async () => {
+    const result = await generatePresentationFromPrompt({
+      prompt: 'test',
+      provider: new MockAiProvider(),
+      templateId: 'reference',
+      exportFormat: 'html',
+    });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.export!.format).toBe('html');
+    expect(result.export!.data).toContain('<!DOCTYPE html>');
+  });
+
+  it('produces PrintHTML export when exportFormat is print-html', async () => {
+    const result = await generatePresentationFromPrompt({
+      prompt: 'test',
+      provider: new MockAiProvider(),
+      templateId: 'reference',
+      exportFormat: 'print-html',
+    });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.export!.format).toBe('print-html');
+    expect(result.export!.data).toContain('@page');
+  });
+
+  it('returns MISSING_TEMPLATE error for unknown templateId', async () => {
+    const result = await generatePresentationFromPrompt({
+      prompt: 'test',
+      provider: new MockAiProvider(),
+      templateId: 'nonexistent',
+    });
+
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error.code).toBe('MISSING_TEMPLATE');
+    expect(result.error.message).toContain('nonexistent');
+  });
+
+  it('returns PROVIDER_FAILURE when provider fails', async () => {
+    const provider = new MockAiProvider({
+      ok: false,
+      error: { code: 'PROVIDER_FAILURE', message: 'Network error' },
+    });
+
+    const result = await generatePresentationFromPrompt({
+      prompt: 'test',
+      provider,
+      templateId: 'reference',
+    });
+
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error.code).toBe('PROVIDER_FAILURE');
+  });
+
+  it('returns MALFORMED_OUTPUT when provider returns non-JSON text', async () => {
+    const provider = new MockAiProvider('not json at all');
+
+    const result = await generatePresentationFromPrompt({
+      prompt: 'test',
+      provider,
+      templateId: 'reference',
+    });
+
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error.code).toBe('MALFORMED_OUTPUT');
+  });
+
+  it('returns SCHEMA_INVALID when provider returns valid JSON but invalid DocumentIR', async () => {
+    const provider = new MockAiProvider(
+      JSON.stringify({ title: 123, sections: [] }),
+    );
+
+    const result = await generatePresentationFromPrompt({
+      prompt: 'test',
+      provider,
+      templateId: 'reference',
+    });
+
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error.code).toBe('SCHEMA_INVALID');
+  });
+
+  it('preserves rawText on success', async () => {
+    const result = await generatePresentationFromPrompt({
+      prompt: 'test',
+      provider: new MockAiProvider(),
+      templateId: 'reference',
+    });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.rawText).toContain('Mock Presentation');
   });
 });

@@ -1,5 +1,9 @@
 import { parseAIDocumentIR } from '@nivara/contracts';
-import type { AiProvider, DocumentIR } from '@nivara/contracts';
+import type { AiProvider, DocumentIR, SlideUnit } from '@nivara/contracts';
+import type { TemplateDefinition } from '@nivara/preview';
+import type { ExportFormat, ExportResult } from '@nivara/export';
+import { runPipelineAsync } from './pipeline';
+import type { PipelineError } from './pipeline';
 
 export type GenerateDocumentErrorCode =
   | 'PROVIDER_FAILURE'
@@ -20,6 +24,34 @@ export type GenerateDocumentFromPromptResult =
 export interface GenerateDocumentFromPromptInput {
   prompt: string;
   provider: AiProvider;
+}
+
+export type GeneratePresentationErrorCode =
+  | GenerateDocumentErrorCode
+  | 'MISSING_TEMPLATE'
+  | 'EXPORT_FAILED';
+
+export interface GeneratePresentationError {
+  code: GeneratePresentationErrorCode;
+  message: string;
+  rawText?: string;
+}
+
+export type GeneratePresentationResult =
+  | {
+      ok: true;
+      slides: SlideUnit[];
+      template: TemplateDefinition;
+      export?: ExportResult;
+      rawText: string;
+    }
+  | { ok: false; error: GeneratePresentationError };
+
+export interface GeneratePresentationFromPromptInput {
+  prompt: string;
+  provider: AiProvider;
+  templateId: string;
+  exportFormat?: ExportFormat;
 }
 
 function isJSON(text: string): boolean {
@@ -61,4 +93,49 @@ export async function generateDocumentFromPrompt(
   }
 
   return { ok: true, document: parsed.document, rawText };
+}
+
+export async function generatePresentationFromPrompt(
+  input: GeneratePresentationFromPromptInput,
+): Promise<GeneratePresentationResult> {
+  const docResult = await generateDocumentFromPrompt({
+    prompt: input.prompt,
+    provider: input.provider,
+  });
+
+  if (!docResult.ok) {
+    return {
+      ok: false,
+      error: {
+        code: docResult.error.code,
+        message: docResult.error.message,
+        rawText: docResult.error.rawText,
+      },
+    };
+  }
+
+  try {
+    const pipelineResult = await runPipelineAsync({
+      document: docResult.document,
+      templateId: input.templateId,
+      exportFormat: input.exportFormat,
+    });
+
+    return {
+      ok: true,
+      slides: pipelineResult.slides,
+      template: pipelineResult.template,
+      export: pipelineResult.export,
+      rawText: docResult.rawText,
+    };
+  } catch (err) {
+    const pipelineErr = err as PipelineError;
+    return {
+      ok: false,
+      error: {
+        code: pipelineErr.code,
+        message: pipelineErr.message,
+      },
+    };
+  }
 }

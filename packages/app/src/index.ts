@@ -1,9 +1,13 @@
 export { runPipeline, runPipelineAsync, PipelineError } from './pipeline';
 export type { PipelineInput, PipelineResult, PipelineErrorCode } from './pipeline';
-export { generateDocumentFromPrompt } from './generate';
+export { generateDocumentFromPrompt, generatePresentationFromPrompt } from './generate';
 export type {
   GenerateDocumentFromPromptInput,
   GenerateDocumentFromPromptResult,
   GenerateDocumentError,
   GenerateDocumentErrorCode,
+  GeneratePresentationFromPromptInput,
+  GeneratePresentationResult,
+  GeneratePresentationError,
+  GeneratePresentationErrorCode,
 } from './generate';

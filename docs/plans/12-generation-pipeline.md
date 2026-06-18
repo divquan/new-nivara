@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress (Slice 1)
+In Progress (Slice 2)
 
 ## Purpose
 
@@ -23,7 +23,7 @@ This plan creates the product-level generation function. It does not add a UI an
 
 ## Scope
 
-### Slice 1 -- Generate Document Use Case (current)
+### Slice 1 -- Generate Document Use Case
 
 - [x] Add `generateDocumentFromPrompt()` in `packages/app/src/generate.ts`.
 - [x] Accept `{ prompt, provider }`.
@@ -34,7 +34,14 @@ This plan creates the product-level generation function. It does not add a UI an
 - [x] Distinguish `EMPTY_OUTPUT`, `PROVIDER_FAILURE`, `MALFORMED_OUTPUT`, `SCHEMA_INVALID`.
 - [x] Tests use mock providers only.
 
-### Slice 2 -- Generate Presentation Use Case
+### Slice 2 -- Generate Presentation Use Case (current)
+
+- [x] Add `generatePresentationFromPrompt()`.
+- [x] Accept prompt, provider, templateId, and optional exportFormat.
+- [x] Internally call `generateDocumentFromPrompt()`.
+- [x] On success, pass `DocumentIR` through `runPipelineAsync`.
+- [x] Preserve generation errors separately from pipeline errors.
+- [x] Return structured result with slides, template, export, and rawText.
 
 - [ ] Add `generatePresentationFromPrompt()`.
 - [ ] Accept prompt, provider, templateId, and optional export format.
@@ -71,10 +78,11 @@ This plan creates the product-level generation function. It does not add a UI an
 
 ### Slice 2
 
-- [ ] Prompt can produce slides through the app pipeline.
-- [ ] Missing template returns pipeline error.
-- [ ] JSON/HTML/PrintHTML exports work through generated content.
-- [ ] PDF remains integration-only.
+- [x] Prompt can produce slides through the app pipeline.
+- [x] Missing template returns pipeline error.
+- [x] JSON/HTML/PrintHTML exports work through generated content.
+- [x] PDF remains integration-only.
+- [x] Generation errors (PROVIDER_FAILURE, MALFORMED_OUTPUT, etc.) surface through the result, not as pipeline errors.
 
 ### Slice 3
 
