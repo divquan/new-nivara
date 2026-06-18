@@ -14,13 +14,13 @@ This plan creates the provider contract. It does not create the end-user generat
 
 ### Slice 1 -- Provider Contract (current)
 
-- [ ] Define `AiProvider` interface with `generate(input: GenerateDocumentInput): Promise<GenerateDocumentResult>`.
-- [ ] Define `GenerateDocumentInput` and `GenerateDocumentResult` types.
-- [ ] Implement `MockAiProvider` that returns hardcoded valid AI text.
-- [ ] Wire mock output through the existing AI adapter and `validateDocumentIR` in tests.
-- [ ] No hardcoded OpenAI/Anthropic dependency.
-- [ ] No prompt/schema changes.
-- [ ] No slide/template/layout language.
+- [x] Define `AiProvider` interface with `generate(input: GenerateDocumentInput): Promise<GenerateDocumentResult>`.
+- [x] Define `GenerateDocumentInput` and `GenerateDocumentResult` types.
+- [x] Implement `MockAiProvider` that returns a hardcoded valid DocumentIR JSON string.
+- [x] Wire mock output through `parseAIDocumentIR` -> `validateDocumentIR` in tests.
+- [x] No hardcoded OpenAI/Anthropic dependency.
+- [x] No prompt/schema changes.
+- [x] No slide/template/layout language.
 
 ### Slice 2 -- Provider Error Contract
 

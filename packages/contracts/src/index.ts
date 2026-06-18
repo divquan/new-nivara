@@ -6,3 +6,4 @@ export type { ParseAIDocumentResult, AIDocumentParseError } from './adapter';
 export { DOCUMENT_IR_SYSTEM_PROMPT, buildDocumentIRPrompt } from './prompts/document-ir';
 export * from './fixtures';
 export * from './templates';
+export * from './provider';
