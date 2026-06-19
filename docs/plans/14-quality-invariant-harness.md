@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress (Slice 4)
+Done (awaiting review and commit)
 
 ## Purpose
 
@@ -42,9 +42,10 @@ This plan builds the regression harness that keeps the product stable.
 
 ### Slice 4 -- Provider Regression Fixtures
 
-- [ ] Store sanitized raw provider responses.
-- [ ] Replay them through adapter/validation.
-- [ ] Do not require live provider calls.
+- [x] Store sanitized raw provider responses as JSON strings in regression-set.ts.
+- [x] Replay them through MockAiProvider -> parseAIDocumentIR -> validateDocumentIR -> paginateDocument.
+- [x] Cover valid raw responses (school, business, pitch), envelope format, malformed JSON, coordinate pollution (x, y, width, height), layout/template pollution (block + section + document level), slide archetype pollution, and envelope-with-extra-keys.
+- [x] Do not require live provider calls.
 
 ## Non-Goals
 
@@ -55,11 +56,14 @@ This plan builds the regression harness that keeps the product stable.
 
 ## Acceptance Criteria
 
-- [ ] Golden prompts pass through provider mock -> adapter -> validation -> pagination.
-- [ ] Known bad AI outputs are rejected.
-- [ ] Export smoke tests pass for generated fixtures.
-- [ ] Tests fail if layout/template/coordinate leakage reappears.
-- [ ] Default tests remain deterministic.
+- [x] Golden prompts pass through provider mock -> adapter -> validation -> pagination.
+- [x] Known bad AI outputs are rejected (coordinates, layout/template, slide archetypes, malformed JSON).
+- [x] Tests fail if layout/template/coordinate leakage reappears.
+- [x] Default tests remain deterministic.
+
+## Deferred
+
+- Export smoke tests for generated fixtures are deferred to Plan 16 CI/release hardening or app-level export coverage.
 
 ## Key Decisions
 
@@ -70,8 +74,9 @@ This plan builds the regression harness that keeps the product stable.
 ## Files
 
 - `packages/contracts/src/fixtures/prompts/`
-- `packages/contracts/src/fixtures/provider-responses/`
+- `packages/contracts/src/fixtures/provider-responses/regression-set.ts`
 - `packages/contracts/tests/provider-invariants.test.ts`
+- `packages/contracts/tests/provider-regression.test.ts`
 - `packages/app/tests/generate-quality.test.ts`
 
 ## Target Commits
