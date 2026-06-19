@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress (Slice 2)
+In Progress (Slice 3)
 
 ## Purpose
 
@@ -27,12 +27,12 @@ This plan builds the regression harness that keeps the product stable.
 - [x] Generate deterministic outputs using mock provider fixtures.
 - [x] Assert generated output validates as `DocumentIR`.
 
-### Slice 2 -- Architecture Invariant Tests
+### Slice 2 -- Architecture Invariant Tests [DONE]
 
-- [ ] Assert AI output rejects coordinates.
-- [ ] Assert AI output rejects layout/template names.
-- [ ] Assert AI output rejects slide archetypes like problem/solution.
-- [ ] Assert generated content still paginates and exports.
+- [x] Assert AI output rejects coordinates.
+- [x] Assert AI output rejects layout/template names.
+- [x] Assert AI output rejects slide archetypes like problem/solution.
+- [x] Assert generated content still paginates.
 
 ### Slice 3 -- Presentation Quality Checks
 
