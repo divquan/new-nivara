@@ -16,7 +16,8 @@
       "@nivara/contracts": ["../contracts/src/index.ts"],
       "@nivara/app": ["../app/src/index.ts"],
       "@nivara/preview": ["../preview/src/index.ts"],
-      "@nivara/export": ["../export/src/index.ts"]
+      "@nivara/export": ["../export/src/index.ts"],
+      "@nivara/providers": ["../providers/src/index.ts"]
     }
   },
   "include": ["src", "tests"],

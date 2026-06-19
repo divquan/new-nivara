@@ -16,7 +16,8 @@
   },
   "dependencies": {
     "@nivara/contracts": "file:../contracts",
-    "@nivara/app": "file:../app"
+    "@nivara/app": "file:../app",
+    "@nivara/providers": "file:../providers"
   },
   "devDependencies": {
     "@types/node": "^20.11.0",

@@ -1,6 +1,8 @@
 import { runPipelineAsync, generatePresentationFromPrompt } from '@nivara/app';
-import { validateDocumentIR, MockAiProvider } from '@nivara/contracts';
+import { validateDocumentIR } from '@nivara/contracts';
 import type { DocumentIR } from '@nivara/contracts';
+import { createProvider as realCreateProvider, ProviderSelectionError } from '@nivara/providers';
+import type { AiProvider } from '@nivara/contracts';
 
 export interface CliResult {
   code: number;
@@ -11,6 +13,10 @@ export interface CliResult {
 export interface CliIO {
   readFile: (path: string) => string;
   writeFile: (path: string, content: string | Uint8Array) => void;
+}
+
+export interface CliDeps {
+  createProvider?: typeof realCreateProvider;
 }
 
 function writeExport(
@@ -31,7 +37,7 @@ function writeExport(
   return undefined;
 }
 
-export async function runCli(args: string[], io: CliIO): Promise<CliResult> {
+export async function runCli(args: string[], io: CliIO, deps: CliDeps = {}): Promise<CliResult> {
   if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
     return {
       code: 0,
@@ -39,16 +45,19 @@ export async function runCli(args: string[], io: CliIO): Promise<CliResult> {
        nivara generate <prompt> --template <templateId> --export <exportFormat> --out <outputPath>
 
 Options:
-  --template, -t   Template ID (required)
-  --export, -e     Export format: json, html, print-html (required; compile also supports pdf)
-  --out, -o        Output file path (required)
-  --provider, -p   Provider: mock (default: mock)
+  --template, -t    Template ID (required)
+  --export, -e      Export format: json, html, print-html (required; compile also supports pdf)
+  --out, -o         Output file path (required)
+  --provider, -p    Provider: mock (default) or ai-sdk
+  --api-key, -k     API key for ai-sdk provider (default: DEEPSEEK_API_KEY env)
+  --model, -m       Model for ai-sdk provider (default: deepseek-v4-flash)
+  --base-url, -b    Base URL for ai-sdk provider
 `,
     };
   }
 
   if (args[0] === 'generate') {
-    return handleGenerate(args.slice(1), io);
+    return handleGenerate(args.slice(1), io, deps);
   }
 
   if (args[0] !== 'compile') {
@@ -65,7 +74,7 @@ function missingOptionValue(optionName: string): CliResult {
   return { code: 1, stderr: `Error: Missing value for ${optionName}` };
 }
 
-async function handleGenerate(cmdArgs: string[], io: CliIO): Promise<CliResult> {
+async function handleGenerate(cmdArgs: string[], io: CliIO, deps: CliDeps): Promise<CliResult> {
   const prompt = cmdArgs[0];
   if (!prompt || prompt.startsWith('-')) {
     return {
@@ -78,6 +87,9 @@ async function handleGenerate(cmdArgs: string[], io: CliIO): Promise<CliResult> 
   let exportFormat: string | undefined;
   let outputPath: string | undefined;
   let providerType = 'mock';
+  let apiKey: string | undefined;
+  let model: string | undefined;
+  let baseURL: string | undefined;
 
   for (let i = 1; i < cmdArgs.length; i++) {
     const arg = cmdArgs[i];
@@ -93,6 +105,15 @@ async function handleGenerate(cmdArgs: string[], io: CliIO): Promise<CliResult> 
     } else if (arg === '--provider' || arg === '-p') {
       if (!cmdArgs[i + 1] || cmdArgs[i + 1].startsWith('-')) return missingOptionValue('--provider');
       providerType = cmdArgs[++i];
+    } else if (arg === '--api-key' || arg === '-k') {
+      if (!cmdArgs[i + 1] || cmdArgs[i + 1].startsWith('-')) return missingOptionValue('--api-key');
+      apiKey = cmdArgs[++i];
+    } else if (arg === '--model' || arg === '-m') {
+      if (!cmdArgs[i + 1] || cmdArgs[i + 1].startsWith('-')) return missingOptionValue('--model');
+      model = cmdArgs[++i];
+    } else if (arg === '--base-url' || arg === '-b') {
+      if (!cmdArgs[i + 1] || cmdArgs[i + 1].startsWith('-')) return missingOptionValue('--base-url');
+      baseURL = cmdArgs[++i];
     } else {
       return {
         code: 1,
@@ -128,14 +149,29 @@ async function handleGenerate(cmdArgs: string[], io: CliIO): Promise<CliResult> 
     };
   }
 
-  if (providerType !== 'mock') {
+  const makeProvider = deps.createProvider ?? realCreateProvider;
+
+  let provider: AiProvider;
+  if (providerType === 'mock') {
+    provider = makeProvider({ type: 'mock' });
+  } else if (providerType === 'ai-sdk') {
+    try {
+      provider = makeProvider({
+        type: 'ai-sdk',
+        config: { apiKey, model, baseURL },
+      });
+    } catch (err) {
+      if (err instanceof ProviderSelectionError) {
+        return { code: 2, stderr: `Error: ${err.message}` };
+      }
+      throw err;
+    }
+  } else {
     return {
       code: 1,
-      stderr: `Error: Unsupported provider "${providerType}". Supported: mock.`,
+      stderr: `Error: Unsupported provider "${providerType}". Supported: mock, ai-sdk.`,
     };
   }
-
-  const provider = new MockAiProvider();
 
   try {
     const result = await generatePresentationFromPrompt({

@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { runCli } from '../src/compiler';
 
 const createMockIo = () => {
@@ -16,6 +16,9 @@ const createMockIo = () => {
 };
 
 describe('Nivara CLI Generate', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
   it('JSON export writes a file', async () => {
     const { io, writes } = createMockIo();
 
@@ -162,11 +165,150 @@ describe('Nivara CLI Generate', () => {
       '--template', 'reference',
       '--export', 'json',
       '--out', 'out.json',
-      '--provider', 'deepseek',
+      '--provider', 'unknown-provider',
     ], io);
 
     expect(result.code).toBe(1);
     expect(result.stderr).toContain('Unsupported provider');
+    expect(result.stderr).toContain('mock, ai-sdk');
+  });
+
+  it('AI SDK provider missing config exits with code 2', async () => {
+    vi.stubEnv('DEEPSEEK_API_KEY', '');
+    const { io } = createMockIo();
+
+    const result = await runCli([
+      'generate',
+      'a prompt',
+      '--provider', 'ai-sdk',
+      '--template', 'reference',
+      '--export', 'json',
+      '--out', 'out.json',
+    ], io);
+
+    expect(result.code).toBe(2);
+    expect(result.stderr).toContain('DEEPSEEK_API_KEY');
+  });
+
+  it('AI SDK provider with fake factory writes JSON', async () => {
+    const { io, writes } = createMockIo();
+    const fakeCreateProvider = vi.fn(() => ({
+      providerId: 'ai-sdk/deepseek',
+      model: 'test-model',
+      async generate() {
+        return {
+          ok: true,
+          raw: JSON.stringify({
+            title: 'Generated',
+            sections: [{
+              heading: 'S',
+              blocks: [{ type: 'divider' }],
+            }],
+          }),
+        } as const;
+      },
+    }));
+
+    const result = await runCli([
+      'generate',
+      'a prompt',
+      '--provider', 'ai-sdk',
+      '--api-key', 'sk-test',
+      '--template', 'reference',
+      '--export', 'json',
+      '--out', 'out.json',
+    ], io, { createProvider: fakeCreateProvider as any });
+
+    expect(result.code).toBe(0);
+    expect(result.stderr).toBeUndefined();
+    expect(writes['out.json']).toBeDefined();
+    const parsed = JSON.parse(writes['out.json'] as string);
+    expect(parsed.format).toBe('nivara-presentation');
+  });
+
+  it('AI SDK provider fake factory receives correct config', async () => {
+    const { io } = createMockIo();
+    const fakeCreateProvider = vi.fn(() => ({
+      providerId: 'ai-sdk/deepseek',
+      model: 'test-model',
+      async generate() {
+        return { ok: true, raw: '' } as const;
+      },
+    }));
+
+    await runCli([
+      'generate',
+      'a prompt',
+      '--provider', 'ai-sdk',
+      '--api-key', 'sk-custom-key',
+      '--model', 'custom-v1',
+      '--base-url', 'https://custom.api.com',
+      '--template', 'reference',
+      '--export', 'json',
+      '--out', 'out.json',
+    ], io, { createProvider: fakeCreateProvider as any });
+
+    expect(fakeCreateProvider).toHaveBeenCalledWith({
+      type: 'ai-sdk',
+      config: {
+        apiKey: 'sk-custom-key',
+        model: 'custom-v1',
+        baseURL: 'https://custom.api.com',
+      },
+    });
+  });
+
+  it('Missing value for --api-key exits with code 1', async () => {
+    const { io } = createMockIo();
+
+    const result = await runCli([
+      'generate',
+      'x',
+      '--provider', 'ai-sdk',
+      '--api-key',
+      '--template', 'reference',
+      '--export', 'json',
+      '--out', 'out.json',
+    ], io);
+
+    expect(result.code).toBe(1);
+    expect(result.stderr).toContain('Missing value for --api-key');
+  });
+
+  it('Missing value for --model exits with code 1', async () => {
+    const { io } = createMockIo();
+
+    const result = await runCli([
+      'generate',
+      'x',
+      '--provider', 'ai-sdk',
+      '--api-key', 'sk-test',
+      '--model',
+      '--template', 'reference',
+      '--export', 'json',
+      '--out', 'out.json',
+    ], io);
+
+    expect(result.code).toBe(1);
+    expect(result.stderr).toContain('Missing value for --model');
+  });
+
+  it('Missing value for --base-url exits with code 1', async () => {
+    const { io } = createMockIo();
+
+    const result = await runCli([
+      'generate',
+      'x',
+      '--provider', 'ai-sdk',
+      '--api-key', 'sk-test',
+      '--base-url',
+      '--template', 'reference',
+      '--export', 'json',
+      '--out', 'out.json',
+    ], io);
+
+    expect(result.code).toBe(1);
+    expect(result.stderr).toContain('Missing value for --base-url');
   });
 
   it('PDF export is rejected with code 1 in Slice 1', async () => {
