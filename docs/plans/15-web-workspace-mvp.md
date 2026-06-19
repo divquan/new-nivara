@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress (Slices 1-3 implemented, awaiting review)
+Done
 
 ## Purpose
 
@@ -42,11 +42,13 @@ prompt
 - [ ] PDF export behind async/integration path (deferred -- requires server-side rendering or separate packaging).
 - [x] Download generated artifact via Blob/URL.createObjectURL.
 
-### Slice 4 -- Editing Boundary
+### Slice 4 -- Editing Boundary [DONE]
 
-- [ ] Allow editing generated `DocumentIR` or structured blocks only.
-- [ ] Do not introduce slide layout editing yet.
-- [ ] Preserve validation before preview/export.
+- [x] Allow editing generated DocumentIR (title, sections, blocks) via structured form editor.
+- [x] Support all block types: title, heading, paragraph, bullets, numbered_list, quote, image, table, chart, callout, divider.
+- [x] Add/remove sections and blocks, reorder sections.
+- [x] Validate on save before preview/export.
+- [x] Do not introduce slide layout editing.
 
 ## Non-Goals
 
@@ -75,12 +77,11 @@ prompt
 
 - `packages/web/`
 - `packages/web/src/`
-- `packages/web/tests/`
+- `packages/web/src/DocumentEditor.tsx`
+- `packages/web/src/web.css`
 - `docs/plans/15-web-workspace-mvp.md`
 
 ## Target Commits
 
-- `Add web workspace shell` -- Slice 1
-- `Add generated deck preview workflow` -- Slice 2
-- `Add workspace export workflow` -- Slice 3
+- `Add web workspace shell` -- Slices 1-3
 - `Add structured document editing boundary` -- Slice 4

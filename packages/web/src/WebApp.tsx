@@ -1,7 +1,8 @@
 import { useState, useMemo, useCallback } from 'react';
-import { MockAiProvider, parseAIDocumentIR, paginateDocument } from '@nivara/contracts';
+import { MockAiProvider, parseAIDocumentIR, paginateDocument, validateDocumentIR } from '@nivara/contracts';
 import type { DocumentIR, SlideUnit } from '@nivara/contracts';
 import { getTemplate, getTemplateNames } from '@nivara/preview';
+import { DocumentEditor } from './DocumentEditor';
 
 const TEMPLATES = getTemplateNames();
 
@@ -101,12 +102,16 @@ export function WebApp() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<GenerationError | null>(null);
   const [document, setDocument] = useState<DocumentIR | null>(null);
+  const [validationError, setValidationError] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<'preview' | 'edit'>('preview');
 
   const handleGenerate = useCallback(async () => {
     if (!prompt.trim()) return;
     setLoading(true);
     setError(null);
     setDocument(null);
+    setValidationError(null);
+    setViewMode('preview');
 
     try {
       const provider = new MockAiProvider();
@@ -145,6 +150,17 @@ export function WebApp() {
       setLoading(false);
     }
   }, [prompt]);
+
+  const handleSaveEdit = useCallback((updated: DocumentIR) => {
+    try {
+      validateDocumentIR(updated);
+      setDocument(updated);
+      setValidationError(null);
+      setViewMode('preview');
+    } catch (err) {
+      setValidationError(err instanceof Error ? err.message : String(err));
+    }
+  }, []);
 
   const paginated = useMemo(() => {
     if (!document) return null;
@@ -242,17 +258,45 @@ export function WebApp() {
         )}
 
         {!loading && document && (
-          <div className="export-bar">
-            <span>Generated: {document.title}</span>
-            {exportFormat && (
-              <button onClick={handleDownload}>
-                Download {exportFormat}
+          <>
+            <div className="tab-bar">
+              <button
+                className={viewMode === 'preview' ? 'tab-active' : ''}
+                onClick={() => setViewMode('preview')}
+              >
+                Preview
               </button>
-            )}
-          </div>
-        )}
+              <button
+                className={viewMode === 'edit' ? 'tab-active' : ''}
+                onClick={() => setViewMode('edit')}
+              >
+                Edit Document
+              </button>
+            </div>
 
-        {!loading && rendered}
+            {viewMode === 'preview' && (
+              <>
+                <div className="export-bar">
+                  <span>Generated: {document.title}</span>
+                  {exportFormat && (
+                    <button onClick={handleDownload}>
+                      Download {exportFormat}
+                    </button>
+                  )}
+                </div>
+                {rendered}
+              </>
+            )}
+
+            {viewMode === 'edit' && (
+              <DocumentEditor
+                document={document}
+                onSave={handleSaveEdit}
+                validationError={validationError}
+              />
+            )}
+          </>
+        )}
       </div>
     </div>
   );

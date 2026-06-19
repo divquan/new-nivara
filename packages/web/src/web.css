@@ -183,3 +183,282 @@ select {
 .export-bar button:hover {
   background: #388e3c;
 }
+
+.tab-bar {
+  display: flex;
+  gap: 0;
+  margin-bottom: 16px;
+  border-bottom: 2px solid #e0e0e0;
+}
+
+.tab-bar button {
+  padding: 8px 20px;
+  border: none;
+  background: none;
+  font-size: 14px;
+  font-weight: 500;
+  color: #666;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+}
+
+.tab-bar button.tab-active {
+  color: #4a90d9;
+  border-bottom-color: #4a90d9;
+}
+
+.document-editor {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 20px;
+}
+
+.editor-section {
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #eee;
+}
+
+.editor-section:last-child {
+  border-bottom: none;
+}
+
+.editor-section > label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #555;
+  margin-bottom: 4px;
+}
+
+.editor-section-header {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.editor-section-header .editor-input {
+  flex: 1;
+}
+
+.editor-input {
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 14px;
+  font-family: inherit;
+}
+
+.editor-input:focus {
+  outline: none;
+  border-color: #4a90d9;
+}
+
+.editor-collapse-btn {
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 12px;
+  padding: 2px 4px;
+  color: #888;
+}
+
+.editor-move-btn {
+  border: 1px solid #ccc;
+  background: #fafafa;
+  cursor: pointer;
+  font-size: 13px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  color: #555;
+}
+
+.editor-move-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.editor-remove-btn {
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 2px 6px;
+  color: #c0392b;
+}
+
+.editor-remove-btn-small {
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 11px;
+  padding: 2px 4px;
+  color: #c0392b;
+}
+
+.editor-blocks {
+  padding-left: 20px;
+}
+
+.editor-block {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 8px;
+  margin-bottom: 6px;
+  background: #fafafa;
+  border: 1px solid #eee;
+  border-radius: 6px;
+  flex-wrap: wrap;
+}
+
+.editor-block-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  color: #888;
+  min-width: 70px;
+  padding-top: 6px;
+  flex-shrink: 0;
+}
+
+.editor-block-text {
+  flex: 1;
+  min-width: 200px;
+  padding: 6px 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 14px;
+  font-family: inherit;
+  resize: vertical;
+}
+
+.editor-block-text:focus {
+  outline: none;
+  border-color: #4a90d9;
+}
+
+.editor-block-hint {
+  font-size: 13px;
+  color: #999;
+  flex: 1;
+  padding: 6px 0;
+}
+
+.editor-list-items {
+  flex: 1;
+  min-width: 200px;
+}
+
+.editor-list-item-row {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.editor-list-marker {
+  font-size: 14px;
+  color: #888;
+  min-width: 20px;
+  text-align: right;
+}
+
+.editor-list-item-row .editor-input {
+  flex: 1;
+}
+
+.editor-add-item-btn {
+  border: none;
+  background: none;
+  font-size: 12px;
+  color: #4a90d9;
+  cursor: pointer;
+  padding: 2px 0;
+}
+
+.editor-add-section-btn {
+  width: 100%;
+  padding: 10px;
+  border: 2px dashed #ccc;
+  border-radius: 8px;
+  background: none;
+  font-size: 14px;
+  color: #888;
+  cursor: pointer;
+  margin-bottom: 16px;
+}
+
+.editor-add-section-btn:hover {
+  border-color: #4a90d9;
+  color: #4a90d9;
+}
+
+.editor-add-block-btn {
+  border: none;
+  background: none;
+  font-size: 12px;
+  color: #4a90d9;
+  cursor: pointer;
+  padding: 6px 0;
+  display: block;
+}
+
+.editor-validation-error {
+  background: #fff0f0;
+  border: 1px solid #e0b0b0;
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: #c0392b;
+  margin-bottom: 12px;
+}
+
+.editor-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 12px;
+}
+
+.editor-field-hint {
+  display: block;
+  font-size: 11px;
+  color: #999;
+  margin-bottom: 4px;
+}
+
+.editor-table-cell {
+  min-width: 80px;
+}
+
+.editor-table-row {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.editor-number-input {
+  width: 80px;
+}
+
+.editor-add-block-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 0;
+}
+
+.editor-type-select {
+  padding: 4px 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 13px;
+  font-family: inherit;
+  background: #fff;
+}
