@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned
+In Progress (Slices 1-3 implemented, awaiting review)
 
 ## Purpose
 
@@ -22,25 +22,25 @@ prompt
 
 ### Slice 1 -- Local Workspace Shell
 
-- [ ] Add a web app shell if one does not already exist.
-- [ ] Prompt input.
-- [ ] Template selector.
-- [ ] Export format selector.
-- [ ] Generate button.
-- [ ] Loading/error states.
+- [x] Add a web app shell if one does not already exist.
+- [x] Prompt input.
+- [x] Template selector.
+- [x] Export format selector.
+- [x] Generate button.
+- [x] Loading/error states.
 
 ### Slice 2 -- Preview Integration
 
-- [ ] Render generated slides with selected template.
-- [ ] Reuse preview renderer and template registry.
-- [ ] Show validation/provider errors clearly.
-- [ ] No template-specific content logic.
+- [x] Render generated slides with selected template.
+- [x] Reuse preview renderer and template registry.
+- [x] Show validation/provider errors clearly.
+- [x] No template-specific content logic.
 
 ### Slice 3 -- Export Integration
 
-- [ ] Export JSON/HTML/PrintHTML from workspace.
-- [ ] PDF export behind async/integration path.
-- [ ] Download generated artifact.
+- [x] Export JSON/HTML/PrintHTML from workspace (browser-safe inline exporters, no server deps).
+- [ ] PDF export behind async/integration path (deferred -- requires server-side rendering or separate packaging).
+- [x] Download generated artifact via Blob/URL.createObjectURL.
 
 ### Slice 4 -- Editing Boundary
 
@@ -58,12 +58,12 @@ prompt
 
 ## Acceptance Criteria
 
-- [ ] User can enter prompt and generate a deck with mock provider.
-- [ ] User can switch template without regenerating content.
-- [ ] User can preview slides.
-- [ ] User can export at least HTML and JSON.
-- [ ] Errors are visible and actionable.
-- [ ] No AI/template/layout coupling is introduced.
+- [x] User can enter prompt and generate a deck with mock provider.
+- [x] User can switch template without regenerating content.
+- [x] User can preview slides.
+- [x] User can export at least HTML and JSON.
+- [x] Errors are visible and actionable.
+- [x] No AI/template/layout coupling is introduced.
 
 ## Key Decisions
 
@@ -73,7 +73,7 @@ prompt
 
 ## Files
 
-- `packages/web/` or existing app package if chosen.
+- `packages/web/`
 - `packages/web/src/`
 - `packages/web/tests/`
 - `docs/plans/15-web-workspace-mvp.md`
