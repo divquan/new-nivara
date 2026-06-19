@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress (Slice 3)
+In Progress (Slice 4)
 
 ## Purpose
 
@@ -34,11 +34,11 @@ This plan builds the regression harness that keeps the product stable.
 - [x] Assert AI output rejects slide archetypes like problem/solution.
 - [x] Assert generated content still paginates.
 
-### Slice 3 -- Presentation Quality Checks
+### Slice 3 -- Presentation Quality Checks [DONE]
 
-- [ ] Add non-subjective quality checks: non-empty title, sections, blocks, sane text lengths.
-- [ ] Add overflow/pagination sanity checks.
-- [ ] Detect repeated identical slide units where practical.
+- [x] Add non-subjective quality checks: non-empty title, sections, blocks, sane text lengths.
+- [x] Add overflow/pagination sanity checks.
+- [x] Detect repeated identical slide units where practical.
 
 ### Slice 4 -- Provider Regression Fixtures
 

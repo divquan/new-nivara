@@ -11,3 +11,5 @@ export type {
   GeneratePresentationError,
   GeneratePresentationErrorCode,
 } from './generate';
+export { checkPresentationQuality, checkRepeatedSlides } from './quality';
+export type { QualityIssue, QualityResult } from './quality';
