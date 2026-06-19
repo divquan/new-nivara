@@ -311,22 +311,6 @@ describe('Nivara CLI Generate', () => {
     expect(result.stderr).toContain('Missing value for --base-url');
   });
 
-  it('PDF export is rejected with code 1 in Slice 1', async () => {
-    const { io, writes } = createMockIo();
-
-    const result = await runCli([
-      'generate',
-      'a prompt',
-      '--template', 'reference',
-      '--export', 'pdf',
-      '--out', 'out.pdf',
-    ], io);
-
-    expect(result.code).toBe(1);
-    expect(result.stderr).toContain('PDF generate export is reserved for Plan 13 Slice 3');
-    expect(writes['out.pdf']).toBeUndefined();
-  });
-
   it('Missing value for --provider exits with code 1', async () => {
     const { io } = createMockIo();
 

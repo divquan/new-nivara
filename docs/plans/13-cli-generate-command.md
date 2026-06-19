@@ -2,7 +2,7 @@
 
 ## Status
 
-In Progress (Slice 3)
+Done
 
 ## Purpose
 
@@ -34,11 +34,11 @@ This moves Nivara from "compile existing DocumentIR" to "generate a presentation
 - [x] Do not run live provider tests by default.
 - [x] Do not depend on the official OpenAI SDK directly.
 
-### Slice 3 -- PDF Generate Integration
+### Slice 3 -- PDF Generate Integration [DONE]
 
-- [ ] Support `--export pdf`.
-- [ ] Keep tests integration-only.
-- [ ] Assert output starts with `%PDF-`.
+- [x] Support `--export pdf`.
+- [x] Keep tests integration-only.
+- [x] Assert output starts with `%PDF-`.
 
 ## Non-Goals
 
@@ -65,11 +65,11 @@ This moves Nivara from "compile existing DocumentIR" to "generate a presentation
 - [x] Fake provider factory produces valid JSON deck and receives correct config.
 - [x] No live provider calls in unit tests (DI-injected fake factory).
 
-### Slice 3
+### Slice 3 [DONE]
 
-- [ ] PDF generate command writes PDF bytes.
-- [ ] PDF generate test lives in integration config.
-- [ ] Default tests remain deterministic.
+- [x] PDF generate command writes PDF bytes starting with %PDF-.
+- [x] PDF generate test lives in integration config.
+- [x] Default tests remain deterministic.
 
 ## Key Decisions
 
@@ -90,4 +90,4 @@ This moves Nivara from "compile existing DocumentIR" to "generate a presentation
 
 - `Add CLI generate command with mock provider` -- Slice 1
 - `Add AI SDK provider selection to CLI generate` -- Slice 2
-- `Add CLI generate PDF integration` -- Slice 3
+- `Add CLI generate PDF integration` -- Slice 3 [DONE]

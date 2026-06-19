@@ -46,7 +46,7 @@ export async function runCli(args: string[], io: CliIO, deps: CliDeps = {}): Pro
 
 Options:
   --template, -t    Template ID (required)
-  --export, -e      Export format: json, html, print-html (required; compile also supports pdf)
+  --export, -e      Export format: json, html, print-html, pdf (required)
   --out, -o         Output file path (required)
   --provider, -p    Provider: mock (default) or ai-sdk
   --api-key, -k     API key for ai-sdk provider (default: DEEPSEEK_API_KEY env)
@@ -132,20 +132,13 @@ async function handleGenerate(cmdArgs: string[], io: CliIO, deps: CliDeps): Prom
     return { code: 1, stderr: 'Error: Missing required option --out' };
   }
 
-  if (exportFormat === 'pdf') {
-    return {
-      code: 1,
-      stderr: 'Error: PDF generate export is reserved for Plan 13 Slice 3.',
-    };
-  }
-
   if (
     exportFormat !== 'json' && exportFormat !== 'html' &&
-    exportFormat !== 'print-html'
+    exportFormat !== 'print-html' && exportFormat !== 'pdf'
   ) {
     return {
       code: 1,
-      stderr: `Error: Invalid export format "${exportFormat}". Supported formats: json, html, print-html.`,
+      stderr: `Error: Invalid export format "${exportFormat}". Supported formats: json, html, print-html, pdf.`,
     };
   }
 
