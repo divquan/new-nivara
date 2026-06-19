@@ -2,7 +2,7 @@
 
 ## Status
 
-Planned
+In Progress (Slice 2)
 
 ## Purpose
 
@@ -20,12 +20,12 @@ This plan builds the regression harness that keeps the product stable.
 
 ## Scope
 
-### Slice 1 -- Prompt Golden Set
+### Slice 1 -- Prompt Golden Set [DONE]
 
-- [ ] Add a set of representative user prompts.
-- [ ] Include school, business, research, pitch, and mixed-media prompts.
-- [ ] Generate deterministic outputs using mock provider fixtures.
-- [ ] Assert generated output validates as `DocumentIR`.
+- [x] Add a set of representative user prompts.
+- [x] Include school, business, research, pitch, and mixed-media prompts.
+- [x] Generate deterministic outputs using mock provider fixtures.
+- [x] Assert generated output validates as `DocumentIR`.
 
 ### Slice 2 -- Architecture Invariant Tests
 

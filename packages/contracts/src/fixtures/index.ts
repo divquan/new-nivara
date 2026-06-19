@@ -8,3 +8,5 @@ export {
   goldenResearchSummary,
   goldenMixedMedia,
 } from './golden';
+export { goldenPromptFixtures } from './prompts/golden-set';
+export type { GoldenPromptFixture } from './prompts/golden-set';
